@@ -1,0 +1,1812 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0C0D12" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineRadar" />
+  <title>CineRadar — Film &amp; Serie TV</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-2: #EAECEF;
+      --surface-glass: rgba(255, 255, 255, 0.88);
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #111318;
+      --text-sec: #646B7A;
+      --text-muted: #949BA8;
+      --film: #E11D48;
+      --film-soft: rgba(225, 29, 72, 0.13);
+      --tv: #0284C7;
+      --tv-soft: rgba(2, 132, 199, 0.14);
+      --ok: #10B981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.14);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0C0D12;
+      --surface: #151720;
+      --surface-2: #1E212D;
+      --surface-glass: rgba(21, 23, 32, 0.9);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --text-muted: #64748B;
+      --film: #FB7185;
+      --film-soft: rgba(251, 113, 133, 0.16);
+      --tv: #38BDF8;
+      --tv-soft: rgba(56, 189, 248, 0.16);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 2px;
+    }
+
+    .title {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .subtitle { font-family: var(--mono); font-size: 0.68rem; color: var(--text-sec); }
+
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .tab-page { display: none; flex-direction: column; gap: 12px; }
+    .tab-page.active { display: flex; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0.5; } to { opacity: 1; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .lbl {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+
+    /* Watch Time Hero & Pie Chart */
+    .time-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .hms-clock {
+      font-family: var(--mono);
+      font-size: 1.78rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .hms-sub {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-sec);
+      margin-top: 3px;
+    }
+
+    .pie-wrap {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .pie-slice {
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      transform-origin: 100px 100px;
+    }
+    .pie-slice.active { transform: scale(1.05); }
+    .pie-slice.dimmed { opacity: 0.4; }
+
+    .pie-center {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      pointer-events: none;
+    }
+
+    .pie-c-lbl { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; color: var(--text-sec); }
+    .pie-c-val { font-family: var(--mono); font-size: 0.96rem; font-weight: 800; margin-top: 2px; }
+    .pie-c-pct { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; color: var(--film); margin-top: 1px; }
+
+    .split-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .split-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 11px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .split-card.active { border-color: var(--text); }
+
+    .split-title { font-size: 0.84rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .split-hms { font-family: var(--mono); font-size: 0.82rem; font-weight: 700; margin-top: 4px; }
+    .split-meta { font-family: var(--mono); font-size: 0.66rem; color: var(--text-sec); margin-top: 2px; }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 13px;
+      background: var(--film);
+      color: #FFFFFF;
+      padding: 13px 16px;
+      font-family: var(--font);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-sec {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    /* Segmented & Filters */
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--text); color: var(--bg); }
+
+    .search-wrap { position: relative; display: flex; gap: 7px; }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px 10px 36px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+    .search-input:focus { border-color: var(--film); }
+    .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; pointer-events: none; }
+
+    .chip-bar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .chip-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* Media List Cards (optimized for thousands of movies!) */
+    .media-list { display: flex; flex-direction: column; gap: 9px; }
+
+    .media-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .poster-box {
+      width: 54px;
+      height: 80px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .media-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .media-title { font-size: 0.93rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .media-meta { font-family: var(--mono); font-size: 0.68rem; color: var(--text-sec); display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    .badge-mini {
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+    .badge-rewatch { background: var(--film-soft); color: var(--film); }
+    .badge-upcoming { background: var(--warn-soft); color: var(--warn); }
+    .badge-score { background: var(--ok-soft); color: var(--ok); }
+
+    .quick-rewatch {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .rw-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      z-index: 60;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.22rem; line-height: 1.1; }
+    .nav-btn.active { color: var(--film); font-weight: 700; }
+
+    /* Modal Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.56);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 2px; flex-shrink: 0; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px;
+    }
+
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 26px 16px;
+      text-align: center;
+      color: var(--text-sec);
+      font-size: 0.86rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div>
+        <div class="title"><span>🎬</span><span>CineRadar</span></div>
+        <div class="subtitle" id="header-sub">Archivio Film &amp; Serie TV</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="open-settings-btn" title="Impostazioni TMDB & Backup">⚙️</button>
+        <button class="icon-btn" id="theme-btn" title="Cambia tema">☀️</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: RIEPILOGO TEMPO & IMPORT -->
+    <section class="tab-page active" id="page-home">
+      <div class="card time-hero">
+        <div class="lbl" style="margin-bottom:0;">Tempo Totale Davanti allo Schermo</div>
+        <div>
+          <div class="hms-clock" id="total-hms">0h : 00m : 00s</div>
+          <div class="hms-sub" id="total-days-sub">0 giorni equivalenti • 0 titoli visti</div>
+        </div>
+
+        <div class="pie-wrap">
+          <svg class="pie-svg" viewBox="0 0 200 200" id="time-pie-svg"></svg>
+          <div class="pie-center">
+            <div class="pie-c-lbl" id="pie-c-lbl">Totale</div>
+            <div class="pie-c-val" id="pie-c-val">0h 00m</div>
+            <div class="pie-c-pct" id="pie-c-pct">100%</div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="split-card" id="card-split-film">
+            <div class="split-title"><span style="color:var(--film);">●</span><span>🎬 Film</span></div>
+            <div class="split-hms" id="film-hms">0h 00m 00s</div>
+            <div class="split-meta" id="film-counts">0 visti • 0 da vedere</div>
+          </div>
+          <div class="split-card" id="card-split-tv">
+            <div class="split-title"><span style="color:var(--tv);">●</span><span>📺 Serie TV</span></div>
+            <div class="split-hms" id="tv-hms">0h 00m 00s</div>
+            <div class="split-meta" id="tv-counts">0 visti • 0 da vedere</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TodoMovies CSV Importer -->
+      <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+        <div class="lbl" style="margin-bottom:0;">📥 Importa Backup TodoMovies (.csv)</div>
+        <div style="font-size:0.81rem; color:var(--text-sec); line-height:1.45;">
+          Importa istantaneamente il tuo file <code>TodoMovies_4.20_DB_...csv</code> con tutti i film visti, da vedere, voti e TMDB ID.
+        </div>
+        <button type="button" class="btn-primary" id="import-csv-btn">📂 Scegli file CSV TodoMovies</button>
+        <input type="file" id="import-csv-file" accept=".csv,text/csv,text/comma-separated-values" style="display:none;" />
+        <div class="subtitle" id="import-status-txt" style="text-align:center;"></div>
+      </div>
+
+      <!-- TMDB Runtime & Poster Enrichment -->
+      <div class="card" style="display:flex; flex-direction:column; gap:9px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="lbl" style="margin:0;">⚡ Durate Esatte &amp; Locandine (TMDB)</span>
+          <span class="subtitle" id="tmdb-key-badge">🔑 Chiave mancante</span>
+        </div>
+        <div class="subtitle" id="sync-progress-txt">0 / 0 titoli con durata esatta e locandina</div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn-sec" id="sync-tmdb-btn" style="flex:1;">⚡ Scarica Locandine &amp; Durate</button>
+          <button type="button" class="btn-sec" id="open-manual-add-btn">+ Aggiungi a mano</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: FILM -->
+    <section class="tab-page" id="page-film">
+      <div class="seg-bar" id="film-seg">
+        <button type="button" class="seg-btn active" data-state="watched">✓ Visti (<span id="cnt-film-w">0</span>)</button>
+        <button type="button" class="seg-btn" data-state="watchlist">🔖 Da vedere (<span id="cnt-film-wl">0</span>)</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="film-search" class="search-input" placeholder="Cerca nei tuoi film per titolo o genere..." autocomplete="off" />
+      </div>
+      <div class="chip-bar" id="film-sort-bar">
+        <button type="button" class="chip active" data-sort="recent">Più recenti</button>
+        <button type="button" class="chip" data-sort="rewatch">Più rivisti (×)</button>
+        <button type="button" class="chip" data-sort="rating">Voto più alto</button>
+        <button type="button" class="chip" data-sort="alpha">A → Z</button>
+      </div>
+      <div class="media-list" id="film-list"></div>
+      <button type="button" class="btn-sec" id="film-more-btn" style="display:none; width:100%;">Mostra altri 40 film</button>
+    </section>
+
+    <!-- TAB 3: SERIE TV -->
+    <section class="tab-page" id="page-tv">
+      <div class="seg-bar" id="tv-seg">
+        <button type="button" class="seg-btn active" data-state="watched">✓ Viste (<span id="cnt-tv-w">0</span>)</button>
+        <button type="button" class="seg-btn" data-state="watchlist">🔖 Da vedere (<span id="cnt-tv-wl">0</span>)</button>
+      </div>
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="tv-search" class="search-input" placeholder="Cerca nelle tue serie TV..." autocomplete="off" />
+      </div>
+      <div class="media-list" id="tv-list"></div>
+    </section>
+
+    <!-- TAB 4: SCOPRI & TOP USCITE DEL MESE -->
+    <section class="tab-page" id="page-discover">
+      <div class="search-wrap">
+        <span class="search-ico">🔎</span>
+        <input type="text" id="live-search-input" class="search-input" placeholder="Cerca film o serie TV nuovi (locandine & uscite)..." autocomplete="off" />
+        <button type="button" class="btn-sec" id="live-search-btn" style="background:var(--film); color:#fff; border:none;">Cerca</button>
+      </div>
+      <div class="media-list" id="live-search-results"></div>
+
+      <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <span style="font-size:0.95rem; font-weight:800;">🏆 Migliori Uscite del Mese</span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="chip active" id="top-n-5">Top 5</button>
+            <button type="button" class="chip" id="top-n-10">Top 10</button>
+          </div>
+        </div>
+        <div class="seg-bar" id="discover-mode-seg">
+          <button type="button" class="seg-btn active" data-dmode="critics">⭐ Più Apprezzati (Critica)</button>
+          <button type="button" class="seg-btn" data-dmode="upcoming">🗓️ Prossime Uscite</button>
+        </div>
+        <button type="button" class="btn-sec" id="load-top-btn">↻ Carica Classifica del Mese</button>
+        <div class="media-list" id="top-month-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom 4 Tabs -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="nav-btn active" data-tab="home">
+      <span class="ico">⏱️</span>
+      <span>Riepilogo</span>
+    </button>
+    <button class="nav-btn" data-tab="film">
+      <span class="ico">🎬</span>
+      <span>Film</span>
+    </button>
+    <button class="nav-btn" data-tab="tv">
+      <span class="ico">📺</span>
+      <span>Serie TV</span>
+    </button>
+    <button class="nav-btn" data-tab="discover">
+      <span class="ico">🏆</span>
+      <span>Scopri &amp; Top</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Dettaglio Film / Serie TV -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.08rem; font-weight:800;" id="dm-title">Titolo</div>
+        <button class="icon-btn" data-close="detail-modal">✕</button>
+      </div>
+
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div class="poster-box" id="dm-poster" style="width:82px; height:122px; font-size:2rem;">🎬</div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+          <div class="subtitle" id="dm-meta"></div>
+          <div style="font-size:0.82rem; line-height:1.4; color:var(--text-sec);" id="dm-overview"></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="dm-toggle-watched">✓ Segna come Visto</button>
+
+      <!-- Rewatch Multiplier -->
+      <div class="counter-box">
+        <div>
+          <div style="font-size:0.86rem; font-weight:700;">🔁 Volte visto (moltiplica il tempo!)</div>
+          <div class="subtitle" id="dm-total-item-time">0m totali</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="dm-rw-minus">−</button>
+          <span style="font-family:var(--mono); font-weight:800; min-width:26px; text-align:center;" id="dm-rw-val">×1</span>
+          <button type="button" class="step-btn" id="dm-rw-plus">+</button>
+        </div>
+      </div>
+
+      <!-- TV Episodes Counter (only for Serie TV) -->
+      <div class="counter-box" id="dm-ep-box" style="display:none;">
+        <div>
+          <div style="font-size:0.86rem; font-weight:700;">📺 Episodi visti</div>
+          <div class="subtitle">Ogni episodio si somma al grafico</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="dm-ep-minus">−</button>
+          <span style="font-family:var(--mono); font-weight:800; min-width:28px; text-align:center;" id="dm-ep-val">1</span>
+          <button type="button" class="step-btn" id="dm-ep-plus">+</button>
+        </div>
+      </div>
+
+      <!-- Editable Runtime (minutes) -->
+      <div class="counter-box">
+        <div>
+          <div style="font-size:0.84rem; font-weight:700;" id="dm-rt-label">⏱️ Durata (minuti)</div>
+          <div class="subtitle" id="dm-rt-source">Stimata</div>
+        </div>
+        <input type="number" id="dm-runtime-input" class="input" style="width:84px; text-align:right; font-family:var(--mono); font-weight:700;" min="1" max="600" />
+      </div>
+
+      <button type="button" class="btn-sec" id="dm-delete-btn" style="color:var(--film); border-color:var(--film-soft);">🗑️ Rimuovi dalla libreria</button>
+    </div>
+  </div>
+
+  <!-- Modal: Aggiungi Titolo Manuale -->
+  <div class="modal-backdrop" id="manual-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.06rem; font-weight:800;">+ Aggiungi Film o Serie TV</div>
+        <button class="icon-btn" data-close="manual-modal">✕</button>
+      </div>
+      <form id="manual-form" style="display:flex; flex-direction:column; gap:11px;">
+        <div>
+          <div class="lbl">Tipo</div>
+          <select id="mf-type" class="input">
+            <option value="movie">🎬 Film</option>
+            <option value="tv">📺 Serie TV</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Titolo</div>
+          <input type="text" id="mf-title" class="input" placeholder="Es. Interstellar / Breaking Bad" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="lbl">Stato</div>
+            <select id="mf-watched" class="input">
+              <option value="1">✓ Già visto</option>
+              <option value="0">🔖 Da vedere</option>
+            </select>
+          </div>
+          <div>
+            <div class="lbl">Durata (min / ep.)</div>
+            <input type="number" id="mf-runtime" class="input" value="110" min="1" required />
+          </div>
+        </div>
+        <div id="mf-ep-wrap" style="display:none;">
+          <div class="lbl">Episodi visti</div>
+          <input type="number" id="mf-episodes" class="input" value="10" min="1" />
+        </div>
+        <button type="submit" class="btn-primary">Salva in Libreria</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Impostazioni TMDB & Backup -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.06rem; font-weight:800;">⚙️ Impostazioni &amp; Backup</div>
+        <button class="icon-btn" data-close="settings-modal">✕</button>
+      </div>
+
+      <div style="background:var(--surface-2); border:1px solid var(--border); border-radius:12px; padding:11px; font-size:0.79rem; line-height:1.48; color:var(--text-sec);">
+        <strong>API Key TMDB (gratis in 1 minuto):</strong><br />
+        1. Registrati su <strong>themoviedb.org</strong>.<br />
+        2. Vai su <strong>Impostazioni → API → Crea chiave Developer</strong>.<br />
+        3. Incolla qui sotto la <em>Chiave API (v3)</em> o il <em>Token lettura (v4)</em> per sbloccare locandine, durate esatte e Top 5/10 del mese!
+      </div>
+
+      <div>
+        <div class="lbl">TMDB API Key (v3 o Bearer Token v4)</div>
+        <input type="password" id="set-tmdb-input" class="input" placeholder="Incolla chiave TMDB..." autocomplete="off" />
+      </div>
+      <button type="button" class="btn-primary" id="save-tmdb-btn">Salva Chiave TMDB</button>
+
+      <div style="display:flex; gap:8px; border-top:1px solid var(--border); padding-top:10px;">
+        <button type="button" class="btn-sec" id="export-json-btn" style="flex:1;">⬇️ Backup JSON</button>
+        <button type="button" class="btn-sec" id="import-json-btn" style="flex:1;">⬆️ Ripristina JSON</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <button type="button" id="force-refresh-btn" style="background:transparent; border:none; font-family:var(--mono); font-size:0.7rem; color:var(--text-muted); cursor:pointer; padding:4px;">
+        ↻ Aggiorna versione app
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AVG_MOVIE_MIN = 108;
+      const AVG_EP_MIN = 45;
+
+      const LS = {
+        TMDB_KEY: 'cineradar_tmdb_key_v1',
+        THEME: 'cineradar_theme_v1',
+        LAST_IMPORT: 'cineradar_last_import_v1'
+      };
+
+      // IndexedDB for 4,500+ movies & TV series
+      const MediaDB = {
+        db: null,
+        async init() {
+          if (this.db) return this.db;
+          return new Promise((resolve, reject) => {
+            const req = indexedDB.open('cineradar_db_v1', 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('items')) {
+                db.createObjectStore('items', { keyPath: 'id' });
+              }
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async getAll() {
+          const db = await this.init();
+          return new Promise((resolve) => {
+            const req = db.transaction('items', 'readonly').objectStore('items').getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        },
+        async putMany(arr) {
+          const db = await this.init();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction('items', 'readwrite');
+            const store = tx.objectStore('items');
+            arr.forEach((it) => store.put(it));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+        async putOne(item) {
+          return this.putMany([item]);
+        },
+        async deleteOne(id) {
+          const db = await this.init();
+          return new Promise((resolve) => {
+            const tx = db.transaction('items', 'readwrite');
+            tx.objectStore('items').delete(id);
+            tx.oncomplete = () => resolve();
+          });
+        }
+      };
+
+      let items = [];
+      let itemsById = new Map();
+      let tmdbKey = localStorage.getItem(LS.TMDB_KEY) || '';
+
+      let filmStateFilter = 'watched';
+      let filmSort = 'recent';
+      let filmQuery = '';
+      let filmLimit = 40;
+
+      let tvStateFilter = 'watched';
+      let tvQuery = '';
+
+      let topCount = 5;
+      let discoverMode = 'critics';
+      let activePieSlice = null;
+      let activeDetailId = null;
+      let syncRunning = false;
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+
+      function rebuildMap() {
+        itemsById = new Map(items.map((x) => [x.id, x]));
+      }
+
+      // Theme
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
+        document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#0C0D12' : '#F4F5F7');
+        localStorage.setItem(LS.THEME, t);
+      }
+      applyTheme(localStorage.getItem(LS.THEME) || 'dark');
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('force-refresh-btn').addEventListener('click', () => {
+        window.location.replace(window.location.pathname + '?v=' + Date.now());
+      });
+
+      function switchTab(name) {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.tab-page').forEach((p) => p.classList.remove('active'));
+        document.getElementById(`page-${name}`).classList.add('active');
+      }
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // ==========================================
+      // WATCH-TIME MATH (ORE, MINUTI, SECONDI) & PIE CHART
+      // ==========================================
+      function getItemSeconds(it) {
+        if (!it.watched) return 0;
+        const rw = Math.max(1, Number(it.rewatches || 1));
+        if (it.type === 'tv') {
+          const eps = Math.max(1, Number(it.episodesWatched || 1));
+          const epMin = Number(it.runtime) > 0 ? Number(it.runtime) : AVG_EP_MIN;
+          return Math.round(eps * epMin * rw * 60);
+        }
+        const min = Number(it.runtime) > 0 ? Number(it.runtime) : AVG_MOVIE_MIN;
+        return Math.round(min * rw * 60);
+      }
+
+      function formatHMS(totalSec, compact = false) {
+        const s = Math.max(0, Math.round(totalSec));
+        const h = Math.floor(s / 3600);
+        const m = Math.floor((s % 3600) / 60);
+        const sec = s % 60;
+        const hFmt = h.toLocaleString('it-IT');
+        if (compact) return `${hFmt}h ${String(m).padStart(2,'0')}m ${String(sec).padStart(2,'0')}s`;
+        return `${hFmt}h : ${String(m).padStart(2,'0')}m : ${String(sec).padStart(2,'0')}s`;
+      }
+
+      function renderHomeDashboard() {
+        const films = items.filter((x) => x.type !== 'tv');
+        const tvs = items.filter((x) => x.type === 'tv');
+
+        const filmWatched = films.filter((x) => x.watched);
+        const filmWatchlist = films.filter((x) => !x.watched);
+        const tvWatched = tvs.filter((x) => x.watched);
+        const tvWatchlist = tvs.filter((x) => !x.watched);
+
+        const filmSec = filmWatched.reduce((s, it) => s + getItemSeconds(it), 0);
+        const tvSec = tvWatched.reduce((s, it) => s + getItemSeconds(it), 0);
+        const totalSec = filmSec + tvSec;
+
+        document.getElementById('total-hms').textContent = formatHMS(totalSec, false);
+        const days = (totalSec / 86400).toFixed(1);
+        document.getElementById('total-days-sub').textContent = `${days} giorni equivalenti • ${filmWatched.length + tvWatched.length} titoli visti`;
+
+        document.getElementById('film-hms').textContent = formatHMS(filmSec, true);
+        document.getElementById('film-counts').textContent = `${filmWatched.length} visti • ${filmWatchlist.length} da vedere`;
+        document.getElementById('tv-hms').textContent = formatHMS(tvSec, true);
+        document.getElementById('tv-counts').textContent = `${tvWatched.length} visti • ${tvWatchlist.length} da vedere`;
+
+        const exactCount = items.filter((x) => x.exactRuntime).length;
+        document.getElementById('sync-progress-txt').textContent = `${exactCount} / ${items.length} titoli con durata esatta e locandina`;
+
+        const badge = document.getElementById('tmdb-key-badge');
+        if (tmdbKey.trim().length > 10) {
+          badge.textContent = '✓ TMDB attiva';
+          badge.style.color = 'var(--ok)';
+        } else {
+          badge.textContent = '🔑 Configura in ⚙️';
+          badge.style.color = 'var(--warn)';
+        }
+
+        const lastImp = localStorage.getItem(LS.LAST_IMPORT);
+        if (lastImp) document.getElementById('import-status-txt').textContent = lastImp;
+
+        // Interactive SVG Pie Chart
+        const svg = document.getElementById('time-pie-svg');
+        svg.innerHTML = '';
+
+        const setCenter = (lbl, sec, pct) => {
+          document.getElementById('pie-c-lbl').textContent = lbl;
+          const h = Math.floor(sec / 3600);
+          const m = Math.floor((sec % 3600) / 60);
+          document.getElementById('pie-c-val').textContent = `${h.toLocaleString('it-IT')}h ${String(m).padStart(2,'0')}m`;
+          document.getElementById('pie-c-pct').textContent = `${pct.toFixed(1)}%`;
+        };
+
+        if (totalSec === 0) {
+          const empty = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          empty.setAttribute('cx', '100'); empty.setAttribute('cy', '100'); empty.setAttribute('r', '82');
+          empty.setAttribute('fill', 'none'); empty.setAttribute('stroke', 'var(--border-strong)');
+          empty.setAttribute('stroke-width', '28'); empty.setAttribute('stroke-dasharray', '6 6');
+          svg.appendChild(empty);
+          setCenter('Totale', 0, 0);
+        } else {
+          const slices = [
+            { id: 'film', label: '🎬 Film', sec: filmSec, pct: (filmSec / totalSec) * 100, color: 'var(--film)' },
+            { id: 'tv', label: '📺 Serie TV', sec: tvSec, pct: (tvSec / totalSec) * 100, color: 'var(--tv)' }
+          ].filter((s) => s.sec > 0);
+
+          const cx = 100, cy = 100, r = 90;
+          let angle = 0;
+
+          slices.forEach((sl) => {
+            const sliceAngle = (sl.pct / 100) * 360;
+            const single = slices.length === 1 || sliceAngle >= 359.9;
+            const isAct = activePieSlice === sl.id;
+            const isDim = activePieSlice !== null && !isAct;
+
+            let shape;
+            if (single) {
+              shape = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              shape.setAttribute('cx', cx); shape.setAttribute('cy', cy); shape.setAttribute('r', r);
+            } else {
+              const sRad = (angle * Math.PI) / 180;
+              const eRad = ((angle + sliceAngle) * Math.PI) / 180;
+              const x1 = cx + r * Math.cos(sRad), y1 = cy + r * Math.sin(sRad);
+              const x2 = cx + r * Math.cos(eRad), y2 = cy + r * Math.sin(eRad);
+              const large = sliceAngle > 180 ? 1 : 0;
+              shape = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+              shape.setAttribute('d', `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2} Z`);
+            }
+            shape.setAttribute('fill', sl.color);
+            shape.setAttribute('stroke', 'var(--surface)');
+            shape.setAttribute('stroke-width', '3');
+            shape.classList.add('pie-slice');
+            if (isAct) shape.classList.add('active');
+            if (isDim) shape.classList.add('dimmed');
+            shape.addEventListener('click', () => {
+              activePieSlice = activePieSlice === sl.id ? null : sl.id;
+              renderHomeDashboard();
+            });
+            svg.appendChild(shape);
+            angle += sliceAngle;
+          });
+
+          const activeSl = slices.find((s) => s.id === activePieSlice);
+          if (activeSl) setCenter(activeSl.label, activeSl.sec, activeSl.pct);
+          else setCenter('Totale', totalSec, 100);
+        }
+
+        document.getElementById('card-split-film').classList.toggle('active', activePieSlice === 'film');
+        document.getElementById('card-split-tv').classList.toggle('active', activePieSlice === 'tv');
+      }
+
+      document.getElementById('card-split-film').addEventListener('click', () => {
+        activePieSlice = activePieSlice === 'film' ? null : 'film';
+        renderHomeDashboard();
+      });
+      document.getElementById('card-split-tv').addEventListener('click', () => {
+        activePieSlice = activePieSlice === 'tv' ? null : 'tv';
+        renderHomeDashboard();
+      });
+
+      // ==========================================
+      // TODOMOVIES CSV PARSER (RFC 4180 Quotes + DD/MM/YY)
+      // ==========================================
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [], cell = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell); cell = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+            else cell += ch;
+          }
+        }
+        if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+        return rows;
+      }
+
+      function normalizeTodoDate(dStr) {
+        const s = (dStr || '').trim();
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+        if (m) {
+          let yy = Number(m[3]);
+          if (yy < 100) yy += (yy > 35 ? 1900 : 2000);
+          return `${yy}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+        }
+        return s;
+      }
+
+      document.getElementById('import-csv-btn').addEventListener('click', () => {
+        document.getElementById('import-csv-file').click();
+      });
+
+      document.getElementById('import-csv-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('import-status-txt');
+        statusEl.textContent = '⏳ Lettura file TodoMovies in corso...';
+
+        const text = await file.text();
+        const rows = parseCsvRows(text);
+        if (rows.length < 2) {
+          statusEl.textContent = '⚠️ File CSV vuoto o non valido.';
+          return;
+        }
+
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const idx = {
+          title: headers.findIndex((h) => h === 'title' || h.includes('titolo')),
+          genre: headers.findIndex((h) => h === 'genre' || h.includes('gener')),
+          rel: headers.findIndex((h) => h.includes('release')),
+          watched: headers.findIndex((h) => h === 'watched'),
+          rating: headers.findIndex((h) => h.includes('rating')),
+          url: headers.findIndex((h) => h.includes('tmdb url')),
+          tmdbId: headers.findIndex((h) => h === 'tmdb id' || h === 'tmdbid'),
+          wDate: headers.findIndex((h) => h.includes('watched date'))
+        };
+
+        const batch = [];
+        let wCount = 0, wlCount = 0;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const title = (cols[idx.title] || '').trim();
+          if (!title) continue;
+
+          const tmdbId = idx.tmdbId >= 0 ? (cols[idx.tmdbId] || '').trim() : '';
+          const tmdbUrl = idx.url >= 0 ? (cols[idx.url] || '').trim() : '';
+          const isTv = /\/tv\//i.test(tmdbUrl);
+          const type = isTv ? 'tv' : 'movie';
+          const id = tmdbId ? `${type}-${tmdbId}` : `${type}-csv-${r}`;
+
+          const wVal = idx.watched >= 0 ? (cols[idx.watched] || '').trim().toLowerCase() : '1';
+          const watched = wVal === '1' || wVal === 'true' || wVal === 'yes' || wVal === 'si';
+          if (watched) wCount++; else wlCount++;
+
+          const existing = itemsById.get(id);
+          const relIso = idx.rel >= 0 ? normalizeTodoDate(cols[idx.rel]) : '';
+          const rating = idx.rating >= 0 ? Number(cols[idx.rating] || 0) : 0;
+
+          batch.push({
+            id,
+            tmdbId: tmdbId || null,
+            type,
+            title,
+            genre: idx.genre >= 0 ? (cols[idx.genre] || '').trim() : '',
+            releaseDate: relIso,
+            watched,
+            rewatches: existing ? existing.rewatches : 1,
+            episodesWatched: existing ? existing.episodesWatched : (isTv ? 10 : 1),
+            rating: rating || (existing?.rating || 0),
+            runtime: existing?.runtime || (isTv ? AVG_EP_MIN : AVG_MOVIE_MIN),
+            exactRuntime: existing?.exactRuntime || false,
+            poster: existing?.poster || '',
+            overview: existing?.overview || '',
+            orderIdx: rows.length - r
+          });
+        }
+
+        await MediaDB.putMany(batch);
+        items = await MediaDB.getAll();
+        rebuildMap();
+
+        const msg = `✓ Importati ${wCount} visti + ${wlCount} da vedere (${batch.length} totali)!`;
+        localStorage.setItem(LS.LAST_IMPORT, msg);
+        statusEl.textContent = msg;
+        e.target.value = '';
+        renderAll();
+      });
+
+      // ==========================================
+      // TMDB API CLIENT (Supports both v3 api_key and v4 Bearer Token)
+      // ==========================================
+      async function tmdbFetch(pathWithQuery) {
+        const key = tmdbKey.trim();
+        if (!key) throw new Error('Inserisci prima la chiave TMDB in ⚙️ Impostazioni.');
+        const isBearer = key.length > 45;
+        const sep = pathWithQuery.includes('?') ? '&' : '?';
+        const url = isBearer
+          ? `https://api.themoviedb.org/3${pathWithQuery}`
+          : `https://api.themoviedb.org/3${pathWithQuery}${sep}api_key=${encodeURIComponent(key)}`;
+
+        const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+        return res.json();
+      }
+
+      async function enrichSingleItem(it) {
+        if (!it.tmdbId || !tmdbKey.trim() || it.exactRuntime) return false;
+        try {
+          const ep = it.type === 'tv' ? `/tv/${it.tmdbId}?language=it-IT` : `/movie/${it.tmdbId}?language=it-IT`;
+          const data = await tmdbFetch(ep);
+          if (it.type === 'tv') {
+            const rt = (data.episode_run_time && data.episode_run_time[0]) || data.last_episode_to_air?.runtime || AVG_EP_MIN;
+            it.runtime = rt;
+            it.exactRuntime = true;
+            if (!it.releaseDate && data.first_air_date) it.releaseDate = data.first_air_date;
+          } else {
+            if (data.runtime > 0) { it.runtime = data.runtime; it.exactRuntime = true; }
+            else it.exactRuntime = true;
+            if (!it.releaseDate && data.release_date) it.releaseDate = data.release_date;
+          }
+          if (data.poster_path) it.poster = `https://image.tmdb.org/t/p/w200${data.poster_path}`;
+          if (data.overview) it.overview = data.overview;
+          if (data.title || data.name) it.title = data.title || data.name;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Batch Sync Button for exact durations & posters across TodoMovies library
+      document.getElementById('sync-tmdb-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('sync-tmdb-btn');
+        if (syncRunning) {
+          syncRunning = false;
+          btn.textContent = '⚡ Scarica Locandine & Durate';
+          return;
+        }
+        if (tmdbKey.trim().length < 10) {
+          document.getElementById('set-tmdb-input').value = tmdbKey;
+          document.getElementById('settings-modal').classList.add('open');
+          return;
+        }
+
+        const todo = items.filter((x) => x.tmdbId && !x.exactRuntime);
+        if (!todo.length) {
+          alert('Tutti i tuoi titoli hanno già la durata esatta e la locandina!');
+          return;
+        }
+
+        syncRunning = true;
+        btn.textContent = '⏸️ Pausa Sincronizzazione';
+        const progEl = document.getElementById('sync-progress-txt');
+
+        const chunk = 10;
+        let doneNow = 0;
+        for (let i = 0; i < todo.length && syncRunning; i += chunk) {
+          const slice = todo.slice(i, i + chunk);
+          await Promise.all(slice.map((it) => enrichSingleItem(it)));
+          await MediaDB.putMany(slice);
+          doneNow += slice.length;
+          const exactTot = items.filter((x) => x.exactRuntime).length;
+          progEl.textContent = `Sincronizzo ${exactTot} / ${items.length} titoli (puoi continuare a usare l'app)...`;
+          if (doneNow % 30 === 0) renderHomeDashboard();
+          await new Promise((r) => setTimeout(r, 320));
+        }
+
+        syncRunning = false;
+        btn.textContent = '⚡ Scarica Locandine & Durate';
+        renderAll();
+      });
+
+      // ==========================================
+      // RENDER FILM & SERIE TV LISTS (Virtualized pagination for 4,400+ items!)
+      // ==========================================
+      function makeMediaCard(it) {
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        const posterHtml = it.poster
+          ? `<img src="${it.poster}" loading="lazy" alt="" />`
+          : (it.type === 'tv' ? '📺' : '🎬');
+
+        const year = (it.releaseDate || '').slice(0, 4);
+        const today = new Date().toISOString().slice(0, 10);
+        const isUpcoming = it.releaseDate && it.releaseDate > today;
+        const mins = it.type === 'tv'
+          ? (it.episodesWatched || 1) * (it.runtime || AVG_EP_MIN) * (it.rewatches || 1)
+          : (it.runtime || AVG_MOVIE_MIN) * (it.rewatches || 1);
+
+        const rwBadge = it.watched && (it.rewatches || 1) > 1
+          ? `<span class="badge-mini badge-rewatch">×${it.rewatches}</span>`
+          : '';
+        const upBadge = isUpcoming
+          ? `<span class="badge-mini badge-upcoming">Esce ${it.releaseDate}</span>`
+          : '';
+        const rtText = it.watched ? `${mins} min` : (it.releaseDate || '');
+
+        card.innerHTML = `
+          <div class="poster-box">${posterHtml}</div>
+          <div class="media-info">
+            <div class="media-title">${esc(it.title)}</div>
+            <div class="media-meta">
+              ${year ? `<span>${year}</span>` : ''}
+              ${it.genre ? `<span>• ${esc(it.genre)}</span>` : ''}
+              ${it.rating ? `<span>• ★${it.rating}</span>` : ''}
+            </div>
+            <div class="media-meta">
+              <span>${it.exactRuntime ? '⏱️ ' : '~'}${rtText}</span>
+              ${rwBadge}
+              ${upBadge}
+            </div>
+          </div>
+          ${it.watched ? `
+            <div class="quick-rewatch">
+              <button type="button" class="rw-btn" title="Aggiungi ri-visione">+1</button>
+            </div>
+          ` : ''}
+        `;
+
+        const rwBtn = card.querySelector('.rw-btn');
+        if (rwBtn) {
+          rwBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            it.rewatches = (it.rewatches || 1) + 1;
+            await MediaDB.putOne(it);
+            renderAll();
+          });
+        }
+
+        card.addEventListener('click', () => openDetailModal(it));
+        return card;
+      }
+
+      function renderFilmList() {
+        const allFilms = items.filter((x) => x.type !== 'tv');
+        document.getElementById('cnt-film-w').textContent = allFilms.filter((x) => x.watched).length;
+        document.getElementById('cnt-film-wl').textContent = allFilms.filter((x) => !x.watched).length;
+
+        let list = allFilms.filter((x) => (filmStateFilter === 'watched' ? x.watched : !x.watched));
+        if (filmQuery) {
+          list = list.filter((x) => x.title.toLowerCase().includes(filmQuery) || (x.genre || '').toLowerCase().includes(filmQuery));
+        }
+
+        if (filmSort === 'rewatch') list.sort((a, b) => (b.rewatches || 1) - (a.rewatches || 1));
+        else if (filmSort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        else if (filmSort === 'alpha') list.sort((a, b) => a.title.localeCompare(b.title));
+        else list.sort((a, b) => (b.orderIdx || 0) - (a.orderIdx || 0));
+
+        const slice = list.slice(0, filmLimit);
+        const box = document.getElementById('film-list');
+        box.innerHTML = '';
+
+        if (!slice.length) {
+          box.innerHTML = `<div class="empty-box">Nessun film trovato. Importa il tuo CSV TodoMovies nella scheda Riepilogo!</div>`;
+          document.getElementById('film-more-btn').style.display = 'none';
+          return;
+        }
+
+        slice.forEach((it) => box.appendChild(makeMediaCard(it)));
+
+        const moreBtn = document.getElementById('film-more-btn');
+        if (list.length > filmLimit) {
+          moreBtn.style.display = 'block';
+          moreBtn.textContent = `Mostra altri 40 (${list.length - filmLimit} rimanenti)`;
+        } else {
+          moreBtn.style.display = 'none';
+        }
+
+        // Lazy-enrich first 6 visible cards missing posters when TMDB key exists
+        if (tmdbKey.trim().length > 10 && !syncRunning) {
+          const need = slice.filter((x) => x.tmdbId && !x.exactRuntime).slice(0, 6);
+          if (need.length) {
+            Promise.all(need.map((x) => enrichSingleItem(x))).then(async (changed) => {
+              if (changed.some(Boolean)) {
+                await MediaDB.putMany(need);
+                renderFilmList();
+                renderHomeDashboard();
+              }
+            });
+          }
+        }
+      }
+
+      function renderTvList() {
+        const allTv = items.filter((x) => x.type === 'tv');
+        document.getElementById('cnt-tv-w').textContent = allTv.filter((x) => x.watched).length;
+        document.getElementById('cnt-tv-wl').textContent = allTv.filter((x) => !x.watched).length;
+
+        let list = allTv.filter((x) => (tvStateFilter === 'watched' ? x.watched : !x.watched));
+        if (tvQuery) list = list.filter((x) => x.title.toLowerCase().includes(tvQuery));
+        list.sort((a, b) => (b.orderIdx || 0) - (a.orderIdx || 0));
+
+        const box = document.getElementById('tv-list');
+        box.innerHTML = '';
+        if (!list.length) {
+          box.innerHTML = `<div class="empty-box">Nessuna Serie TV ancora in lista. Cercala in <strong>🏆 Scopri &amp; Top</strong> o premi <strong>+ Aggiungi a mano</strong>!</div>`;
+          return;
+        }
+        list.slice(0, 60).forEach((it) => box.appendChild(makeMediaCard(it)));
+      }
+
+      document.querySelectorAll('#film-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        filmStateFilter = b.dataset.state;
+        filmLimit = 40;
+        document.querySelectorAll('#film-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderFilmList();
+      }));
+
+      document.querySelectorAll('#film-sort-bar .chip').forEach((b) => b.addEventListener('click', () => {
+        filmSort = b.dataset.sort;
+        document.querySelectorAll('#film-sort-bar .chip').forEach((x) => x.classList.toggle('active', x === b));
+        renderFilmList();
+      }));
+
+      document.getElementById('film-search').addEventListener('input', (e) => {
+        filmQuery = e.target.value.trim().toLowerCase();
+        filmLimit = 40;
+        renderFilmList();
+      });
+
+      document.getElementById('film-more-btn').addEventListener('click', () => {
+        filmLimit += 40;
+        renderFilmList();
+      });
+
+      document.querySelectorAll('#tv-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        tvStateFilter = b.dataset.state;
+        document.querySelectorAll('#tv-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderTvList();
+      }));
+
+      document.getElementById('tv-search').addEventListener('input', (e) => {
+        tvQuery = e.target.value.trim().toLowerCase();
+        renderTvList();
+      });
+
+      // ==========================================
+      // TAB 4: LIVE SEARCH + TOP 5/10 CRITICS MONTH RELEASES
+      // ==========================================
+      async function addOrOpenFromTmdbResult(resObj, markWatched) {
+        const type = resObj.media_type === 'tv' ? 'tv' : 'movie';
+        const id = `${type}-${resObj.id}`;
+        let existing = itemsById.get(id);
+
+        if (!existing) {
+          existing = {
+            id,
+            tmdbId: String(resObj.id),
+            type,
+            title: resObj.title || resObj.name,
+            genre: '',
+            releaseDate: resObj.release_date || resObj.first_air_date || '',
+            watched: markWatched,
+            rewatches: 1,
+            episodesWatched: type === 'tv' ? 10 : 1,
+            rating: resObj.vote_average ? Math.round(resObj.vote_average / 2) : 0,
+            runtime: type === 'tv' ? AVG_EP_MIN : AVG_MOVIE_MIN,
+            exactRuntime: false,
+            poster: resObj.poster_path ? `https://image.tmdb.org/t/p/w200${resObj.poster_path}` : '',
+            overview: resObj.overview || '',
+            orderIdx: Date.now()
+          };
+          if (tmdbKey.trim().length > 10) await enrichSingleItem(existing);
+          items.unshift(existing);
+        } else {
+          existing.watched = markWatched;
+        }
+
+        await MediaDB.putOne(existing);
+        rebuildMap();
+        renderAll();
+      }
+
+      function makeDiscoverCard(r) {
+        const type = r.media_type === 'tv' ? 'tv' : 'movie';
+        const id = `${type}-${r.id}`;
+        const existing = itemsById.get(id);
+        const relDate = r.release_date || r.first_air_date || '';
+        const today = new Date().toISOString().slice(0, 10);
+        const isFuture = relDate && relDate > today;
+        const posterUrl = r.poster_path ? `https://image.tmdb.org/t/p/w200${r.poster_path}` : (r._customPoster || '');
+
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        card.style.cursor = 'default';
+        card.innerHTML = `
+          <div class="poster-box">${posterUrl ? `<img src="${posterUrl}" alt=""/>` : (type === 'tv' ? '📺' : '🎬')}</div>
+          <div class="media-info">
+            <div class="media-title">${esc(r.title || r.name)}</div>
+            <div class="media-meta">
+              <span>${type === 'tv' ? '📺 Serie' : '🎬 Film'}</span>
+              ${relDate ? `<span>• ${isFuture ? '🗓️ Esce il ' + relDate : relDate}</span>` : ''}
+              ${r.vote_average ? `<span class="badge-mini badge-score">★ ${Number(r.vote_average).toFixed(1)}</span>` : ''}
+            </div>
+            ${r.overview ? `<div style="font-size:0.76rem; color:var(--text-sec); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(r.overview)}</div>` : ''}
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button type="button" class="btn-sec" data-act="w" style="padding:5px 9px; font-size:0.72rem; ${existing?.watched ? 'background:var(--ok-soft); color:var(--ok); border-color:var(--ok);' : ''}">
+                ${existing?.watched ? '✓ Visto' : '✓ Visto'}
+              </button>
+              <button type="button" class="btn-sec" data-act="wl" style="padding:5px 9px; font-size:0.72rem; ${existing && !existing.watched ? 'background:var(--tv-soft); color:var(--tv); border-color:var(--tv);' : ''}">
+                🔖 Da vedere
+              </button>
+            </div>
+          </div>
+        `;
+
+        card.querySelector('[data-act="w"]').addEventListener('click', async () => {
+          if (r._fromTvmaze) {
+            const newIt = { id: `tv-mz-${r.id}`, tmdbId: null, type: 'tv', title: r.name, genre: r._genre || '', releaseDate: relDate, watched: true, rewatches: 1, episodesWatched: 10, runtime: r._rt || AVG_EP_MIN, exactRuntime: true, poster: posterUrl, overview: r.overview || '', orderIdx: Date.now() };
+            items.unshift(newIt); await MediaDB.putOne(newIt); rebuildMap(); renderAll();
+          } else {
+            await addOrOpenFromTmdbResult(r, true);
+          }
+          card.querySelector('[data-act="w"]').style.background = 'var(--ok-soft)';
+        });
+
+        card.querySelector('[data-act="wl"]').addEventListener('click', async () => {
+          if (r._fromTvmaze) {
+            const newIt = { id: `tv-mz-${r.id}`, tmdbId: null, type: 'tv', title: r.name, genre: r._genre || '', releaseDate: relDate, watched: false, rewatches: 1, episodesWatched: 1, runtime: r._rt || AVG_EP_MIN, exactRuntime: true, poster: posterUrl, overview: r.overview || '', orderIdx: Date.now() };
+            items.unshift(newIt); await MediaDB.putOne(newIt); rebuildMap(); renderAll();
+          } else {
+            await addOrOpenFromTmdbResult(r, false);
+          }
+          card.querySelector('[data-act="wl"]').style.background = 'var(--tv-soft)';
+        });
+
+        return card;
+      }
+
+      async function runLiveSearch() {
+        const q = document.getElementById('live-search-input').value.trim();
+        if (!q) return;
+        const box = document.getElementById('live-search-results');
+        box.innerHTML = `<div class="empty-box">⏳ Ricerca di "${esc(q)}"...</div>`;
+
+        try {
+          if (tmdbKey.trim().length > 10) {
+            const data = await tmdbFetch(`/search/multi?query=${encodeURIComponent(q)}&language=it-IT&include_adult=false`);
+            const filtered = (data.results || []).filter((x) => x.media_type === 'movie' || x.media_type === 'tv').slice(0, 12);
+            box.innerHTML = '';
+            if (!filtered.length) box.innerHTML = `<div class="empty-box">Nessun risultato su TMDB.</div>`;
+            filtered.forEach((r) => box.appendChild(makeDiscoverCard(r)));
+          } else {
+            // Keyless fallback for TV Series via TVmaze
+            const r = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(q)}`);
+            const arr = await r.json();
+            box.innerHTML = '';
+            if (!arr.length) {
+              box.innerHTML = `<div class="empty-box">Inserisci la tua chiave gratuita <strong>TMDB</strong> in ⚙️ Impostazioni per cercare tutti i Film e le date di uscita!</div>`;
+              return;
+            }
+            arr.slice(0, 8).forEach(({ show }) => {
+              box.appendChild(makeDiscoverCard({
+                id: show.id,
+                media_type: 'tv',
+                name: show.name,
+                first_air_date: show.premiered || '',
+                vote_average: show.rating?.average || 0,
+                overview: (show.summary || '').replace(/<[^>]+>/g, ''),
+                _customPoster: show.image?.medium || '',
+                _rt: show.averageRuntime || AVG_EP_MIN,
+                _genre: (show.genres || []).slice(0, 2).join(', '),
+                _fromTvmaze: true
+              }));
+            });
+          }
+        } catch (err) {
+          box.innerHTML = `<div class="empty-box">Errore ricerca: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById('live-search-btn').addEventListener('click', runLiveSearch);
+      document.getElementById('live-search-input').addEventListener('keydown', (e) => { if (e.key === 'Enter') runLiveSearch(); });
+
+      async function loadTopOfMonth() {
+        const box = document.getElementById('top-month-list');
+        if (tmdbKey.trim().length < 10) {
+          box.innerHTML = `<div class="empty-box">Per vedere la classifica <strong>Top ${topCount} del Mese</strong> con locandine e voti della critica, inserisci la tua chiave gratuita <strong>TMDB</strong> in ⚙️ Impostazioni.</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="empty-box">⏳ Carico i migliori film del mese...</div>`;
+
+        try {
+          const now = new Date();
+          const startMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 10);
+          const endNext = new Date(now.getFullYear(), now.getMonth() + 2, 0).toISOString().slice(0, 10);
+          const today = now.toISOString().slice(0, 10);
+
+          let endpoint;
+          if (discoverMode === 'critics') {
+            endpoint = `/discover/movie?language=it-IT&region=IT&sort_by=vote_average.desc&vote_count.gte=40&primary_release_date.gte=${startMonth}&primary_release_date.lte=${endNext}`;
+          } else {
+            endpoint = `/discover/movie?language=it-IT&region=IT&sort_by=popularity.desc&primary_release_date.gte=${today}&primary_release_date.lte=${endNext}`;
+          }
+
+          const data = await tmdbFetch(endpoint);
+          const list = (data.results || []).slice(0, topCount);
+          box.innerHTML = '';
+          if (!list.length) {
+            box.innerHTML = `<div class="empty-box">Nessuna uscita trovata per questo mese.</div>`;
+            return;
+          }
+          list.forEach((m, i) => {
+            m.media_type = 'movie';
+            const card = makeDiscoverCard(m);
+            const titleEl = card.querySelector('.media-title');
+            titleEl.textContent = `#${i + 1} • ${titleEl.textContent}`;
+            box.appendChild(card);
+          });
+        } catch (err) {
+          box.innerHTML = `<div class="empty-box">Errore: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById('top-n-5').addEventListener('click', () => {
+        topCount = 5;
+        document.getElementById('top-n-5').classList.add('active');
+        document.getElementById('top-n-10').classList.remove('active');
+        loadTopOfMonth();
+      });
+      document.getElementById('top-n-10').addEventListener('click', () => {
+        topCount = 10;
+        document.getElementById('top-n-10').classList.add('active');
+        document.getElementById('top-n-5').classList.remove('active');
+        loadTopOfMonth();
+      });
+      document.querySelectorAll('#discover-mode-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        discoverMode = b.dataset.dmode;
+        document.querySelectorAll('#discover-mode-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        loadTopOfMonth();
+      }));
+      document.getElementById('load-top-btn').addEventListener('click', loadTopOfMonth);
+
+      // ==========================================
+      // MODALS: DETAIL, MANUAL ADD, SETTINGS & JSON BACKUP
+      // ==========================================
+      function openDetailModal(it) {
+        activeDetailId = it.id;
+        renderDetailModal();
+        document.getElementById('detail-modal').classList.add('open');
+      }
+
+      function renderDetailModal() {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        document.getElementById('dm-title').textContent = it.title;
+        document.getElementById('dm-poster').innerHTML = it.poster ? `<img src="${it.poster}" alt=""/>` : (it.type === 'tv' ? '📺' : '🎬');
+        document.getElementById('dm-meta').textContent = `${it.type === 'tv' ? 'Serie TV' : 'Film'} • ${it.releaseDate || 'N/D'}${it.genre ? ' • ' + it.genre : ''}${it.rating ? ' • ★' + it.rating : ''}`;
+        document.getElementById('dm-overview').textContent = it.overview || 'Nessuna descrizione salvata (scarica con TMDB per ottenerla).';
+
+        const wBtn = document.getElementById('dm-toggle-watched');
+        wBtn.textContent = it.watched ? '✓ Già Visto (sposta in Da vedere)' : '🔖 Da vedere (segna come Visto)';
+        wBtn.style.background = it.watched ? 'var(--ok)' : 'var(--film)';
+
+        document.getElementById('dm-rw-val').textContent = `×${it.rewatches || 1}`;
+        const totMin = Math.round(getItemSeconds(it) / 60);
+        document.getElementById('dm-total-item-time').textContent = it.watched ? `${totMin} min totali nel grafico` : 'In attesa di visione';
+
+        const isTv = it.type === 'tv';
+        document.getElementById('dm-ep-box').style.display = isTv ? 'flex' : 'none';
+        document.getElementById('dm-ep-val').textContent = it.episodesWatched || 1;
+        document.getElementById('dm-rt-label').textContent = isTv ? '⏱️ Durata media episodio (min)' : '⏱️ Durata film (min)';
+        document.getElementById('dm-rt-source').textContent = it.exactRuntime ? 'Durata esatta' : 'Stima modificabile';
+        document.getElementById('dm-runtime-input').value = it.runtime || (isTv ? AVG_EP_MIN : AVG_MOVIE_MIN);
+      }
+
+      document.getElementById('dm-toggle-watched').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.watched = !it.watched;
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-rw-plus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.rewatches = (it.rewatches || 1) + 1;
+        it.watched = true;
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-rw-minus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.rewatches = Math.max(1, (it.rewatches || 1) - 1);
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-ep-plus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.episodesWatched = (it.episodesWatched || 1) + 1;
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-ep-minus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.episodesWatched = Math.max(1, (it.episodesWatched || 1) - 1);
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-runtime-input').addEventListener('change', async (e) => {
+        const it = itemsById.get(activeDetailId);
+        const val = parseInt(e.target.value, 10);
+        if (!it || isNaN(val) || val < 1) return;
+        it.runtime = val;
+        it.exactRuntime = true;
+        await MediaDB.putOne(it);
+        renderDetailModal();
+        renderAll();
+      });
+
+      document.getElementById('dm-delete-btn').addEventListener('click', async () => {
+        if (!activeDetailId || !confirm('Rimuovere questo titolo?')) return;
+        await MediaDB.deleteOne(activeDetailId);
+        items = items.filter((x) => x.id !== activeDetailId);
+        rebuildMap();
+        document.getElementById('detail-modal').classList.remove('open');
+        renderAll();
+      });
+
+      // Manual Add
+      document.getElementById('open-manual-add-btn').addEventListener('click', () => {
+        document.getElementById('mf-title').value = '';
+        document.getElementById('manual-modal').classList.add('open');
+      });
+
+      document.getElementById('mf-type').addEventListener('change', (e) => {
+        const isTv = e.target.value === 'tv';
+        document.getElementById('mf-ep-wrap').style.display = isTv ? 'block' : 'none';
+        document.getElementById('mf-runtime').value = isTv ? AVG_EP_MIN : AVG_MOVIE_MIN;
+      });
+
+      document.getElementById('manual-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const type = document.getElementById('mf-type').value;
+        const title = document.getElementById('mf-title').value.trim();
+        const watched = document.getElementById('mf-watched').value === '1';
+        const runtime = Math.max(1, parseInt(document.getElementById('mf-runtime').value, 10) || 100);
+        const episodesWatched = type === 'tv' ? Math.max(1, parseInt(document.getElementById('mf-episodes').value, 10) || 1) : 1;
+        if (!title) return;
+
+        const item = {
+          id: `${type}-man-${Date.now()}`,
+          tmdbId: null,
+          type,
+          title,
+          genre: '',
+          releaseDate: '',
+          watched,
+          rewatches: 1,
+          episodesWatched,
+          rating: 0,
+          runtime,
+          exactRuntime: true,
+          poster: '',
+          overview: '',
+          orderIdx: Date.now()
+        };
+        items.unshift(item);
+        await MediaDB.putOne(item);
+        rebuildMap();
+        document.getElementById('manual-modal').classList.remove('open');
+        renderAll();
+      });
+
+      // Settings & Backup
+      document.getElementById('open-settings-btn').addEventListener('click', () => {
+        document.getElementById('set-tmdb-input').value = tmdbKey;
+        document.getElementById('settings-modal').classList.add('open');
+      });
+
+      document.getElementById('save-tmdb-btn').addEventListener('click', () => {
+        tmdbKey = document.getElementById('set-tmdb-input').value.trim();
+        localStorage.setItem(LS.TMDB_KEY, tmdbKey);
+        document.getElementById('settings-modal').classList.remove('open');
+        renderHomeDashboard();
+        if (tmdbKey.length > 10) loadTopOfMonth();
+      });
+
+      document.getElementById('export-json-btn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), items }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `cineradar-backup-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 400);
+      });
+
+      document.getElementById('import-json-btn').addEventListener('click', () => document.getElementById('import-json-file').click());
+      document.getElementById('import-json-file').addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = async () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (Array.isArray(p.items)) {
+              await MediaDB.putMany(p.items);
+              items = await MediaDB.getAll();
+              rebuildMap();
+              renderAll();
+              alert(`Ripristinati ${items.length} titoli!`);
+            }
+          } catch (err) { alert('File JSON non valido.'); }
+        };
+        r.readAsText(f);
+        e.target.value = '';
+      });
+
+      document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => {
+        document.getElementById(b.dataset.close).classList.remove('open');
+      }));
+      document.querySelectorAll('.modal-backdrop').forEach((bd) => bd.addEventListener('click', (e) => {
+        if (e.target === bd) bd.classList.remove('open');
+      }));
+
+      function renderAll() {
+        renderHomeDashboard();
+        renderFilmList();
+        renderTvList();
+      }
+
+      async function boot() {
+        items = await MediaDB.getAll();
+        rebuildMap();
+        renderAll();
+        if (tmdbKey.trim().length > 10) loadTopOfMonth();
+      }
+
+      boot();
+    })();
+  </script>
+</body>
+</html>
