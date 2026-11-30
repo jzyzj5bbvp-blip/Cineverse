@@ -1,0 +1,2259 @@
+<!DOCTYPE html>
+<html lang="it" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0C10" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CineRadar" />
+  <title>CineRadar — Film &amp; Serie TV</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>" />
+  <style>
+    :root {
+      --bg: #F3F4F8;
+      --surface: #FFFFFF;
+      --surface-2: #EAECEF;
+      --surface-glass: rgba(255, 255, 255, 0.9);
+      --border: rgba(15, 23, 42, 0.1);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text: #0F172A;
+      --text-sec: #64748B;
+      --text-muted: #94A3B8;
+      --film: #E11D48;
+      --film-2: #FB7185;
+      --film-soft: rgba(225, 29, 72, 0.13);
+      --tv: #0284C7;
+      --tv-2: #38BDF8;
+      --tv-soft: rgba(2, 132, 199, 0.14);
+      --ok: #10B981;
+      --ok-soft: rgba(16, 185, 129, 0.15);
+      --star: #F59E0B;
+      --warn: #D97706;
+      --warn-soft: rgba(217, 119, 6, 0.15);
+      --shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #000000;
+      --surface: #12131A;
+      --surface-2: #1C1E28;
+      --surface-glass: rgba(18, 19, 26, 0.92);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text: #F8FAFC;
+      --text-sec: #94A3B8;
+      --text-muted: #525B6C;
+      --film: #F43F5E;
+      --film-2: #FDA4AF;
+      --film-soft: rgba(244, 63, 94, 0.16);
+      --tv: #38BDF8;
+      --tv-2: #7DD3FC;
+      --tv-soft: rgba(56, 189, 248, 0.16);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --star: #F59E0B;
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .app-shell {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: calc(10px + env(safe-area-inset-top)) 14px calc(92px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px; }
+    .title { font-size: 1.28rem; font-weight: 800; letter-spacing: -0.025em; display: flex; align-items: center; gap: 7px; }
+    .subtitle { font-family: var(--mono); font-size: 0.68rem; color: var(--text-sec); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+    .icon-btn.add-top {
+      background: var(--film);
+      border-color: var(--film);
+      color: #fff;
+      font-size: 1.2rem;
+    }
+    .icon-btn:active { transform: scale(0.93); }
+
+    .tab-page { display: none; flex-direction: column; gap: 12px; }
+    .tab-page.active { display: flex; animation: fadeIn 0.16s ease; }
+    @keyframes fadeIn { from { opacity: 0.5; } to { opacity: 1; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 15px;
+      box-shadow: var(--shadow);
+    }
+
+    .lbl {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-sec);
+      margin-bottom: 6px;
+    }
+
+    /* Profile Hero (Cinema Ambient Glow) */
+    .profile-hero {
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(244, 63, 94, 0.14) 0%, transparent 55%),
+                  radial-gradient(circle at 80% 90%, rgba(56, 189, 248, 0.10) 0%, transparent 50%),
+                  var(--surface);
+    }
+
+    .dhms-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .dhms-cell {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+    }
+
+    .dhms-num {
+      font-family: var(--mono);
+      font-size: 1.36rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+    }
+
+    .dhms-lbl {
+      font-family: var(--mono);
+      font-size: 0.58rem;
+      font-weight: 700;
+      color: var(--text-sec);
+      letter-spacing: 0.06em;
+    }
+
+    .chart-style-bar {
+      width: 100%;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 0;
+      scrollbar-width: none;
+    }
+    .chart-style-bar::-webkit-scrollbar { display: none; }
+
+    /* Properly Centered Donut Stage */
+    .pie-stage {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      margin: 2px auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pie-svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+    .pie-arc {
+      cursor: pointer;
+      transition: stroke-width 0.18s ease, opacity 0.2s ease;
+    }
+    .pie-arc.active { stroke-width: 30; }
+    .pie-arc.dimmed { opacity: 0.35; }
+
+    .pie-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 118px;
+      height: 118px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      pointer-events: none;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    .pie-c-lbl { font-family: var(--mono); font-size: 0.62rem; text-transform: uppercase; color: var(--text-sec); }
+    .pie-c-val { font-family: var(--mono); font-size: 1.04rem; font-weight: 800; margin-top: 2px; }
+    .pie-c-pct { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: var(--film); margin-top: 1px; }
+
+    .reel-chart-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 13px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .reel-bar-row { display: flex; flex-direction: column; gap: 5px; text-align: left; }
+    .reel-bar-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.76rem; font-weight: 700; }
+    .reel-track {
+      height: 18px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      padding: 2px;
+    }
+    .reel-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .split-grid { width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .split-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .split-card:active { transform: scale(0.98); }
+
+    .split-title { font-size: 0.86rem; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+    .split-big-count { font-family: var(--mono); font-size: 1.12rem; font-weight: 800; margin-top: 2px; }
+    .split-sub { font-family: var(--mono); font-size: 0.66rem; color: var(--text-sec); }
+
+    .btn-primary {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--film), #BE123C);
+      color: #FFFFFF;
+      padding: 14px 16px;
+      font-family: var(--font);
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 6px 20px rgba(244, 63, 94, 0.28);
+    }
+    .btn-primary:active { transform: scale(0.985); }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-sec {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-family: var(--font);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .seg-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-family: var(--font);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .seg-btn.active { background: var(--ok); color: #052E16; }
+
+    .search-wrap { position: relative; display: flex; gap: 7px; }
+    .search-input {
+      flex: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px 10px 36px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      outline: none;
+      box-shadow: var(--shadow);
+    }
+    .search-input:focus { border-color: var(--film); }
+    .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 0.9rem; pointer-events: none; }
+
+    .chip-bar { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0; scrollbar-width: none; }
+    .chip-bar::-webkit-scrollbar { display: none; }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-family: var(--font);
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+    /* TodoMovies-Inspired Clean Poster List Rows */
+    .media-list {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .media-card {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      cursor: pointer;
+      transition: background-color 0.14s;
+    }
+    .media-card:last-child { border-bottom: none; }
+    .media-card:active { background: var(--surface-2); }
+
+    .poster-box {
+      width: 60px;
+      height: 90px;
+      border-radius: 7px;
+      background: linear-gradient(155deg, #2A2E3D 0%, #14161F 100%);
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 5px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .poster-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .poster-fallback-title {
+      font-size: 0.58rem;
+      font-weight: 800;
+      line-height: 1.18;
+      color: #CBD5E1;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .media-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .media-title { font-size: 1rem; font-weight: 700; line-height: 1.24; color: var(--text); }
+    .media-sub-line { font-size: 0.8rem; color: var(--text-sec); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .stars-row { font-size: 0.82rem; letter-spacing: 1.5px; color: var(--star); line-height: 1; }
+    .stars-empty { color: var(--text-muted); opacity: 0.45; }
+
+    .media-badges-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 1px; }
+    .badge-mini { padding: 2px 6px; border-radius: 5px; font-family: var(--mono); font-size: 0.64rem; font-weight: 700; }
+    .badge-rewatch { background: var(--film-soft); color: var(--film); }
+    .badge-upcoming { background: var(--warn-soft); color: var(--warn); }
+    .badge-tv { background: var(--tv-soft); color: var(--tv); }
+    .badge-score { background: var(--ok-soft); color: var(--ok); }
+
+    .rw-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .online-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .online-box.open { display: flex; }
+
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 0;
+      width: 100%;
+      max-width: 540px;
+      background: var(--surface-glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      padding: 6px 6px calc(8px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 2px;
+      z-index: 60;
+    }
+
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 12px;
+      font-family: var(--font);
+      font-size: 0.65rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .nav-btn .ico { font-size: 1.22rem; line-height: 1.1; }
+    .nav-btn.active { color: var(--film); font-weight: 700; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 120;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 91dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      padding: 10px 16px calc(26px + env(safe-area-inset-bottom));
+      animation: slideUp 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    @keyframes slideUp { from { transform: translateY(40px); opacity: 0.5; } to { transform: translateY(0); opacity: 1; } }
+
+    .sheet-handle { width: 40px; height: 4px; border-radius: 99px; background: var(--border-strong); margin: 0 auto 2px; flex-shrink: 0; }
+    .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .input {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 10px 13px;
+    }
+
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .step-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tv-season-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tv-season-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; }
+    .ep-list { display: none; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px solid var(--border); }
+    .ep-list.open { display: flex; }
+
+    .ep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .ep-row.watched { background: var(--ok-soft); border-color: var(--ok); }
+    .ep-row.locked { opacity: 0.62; cursor: not-allowed; background: var(--surface-2); border-style: dashed; }
+
+    .next-season-banner {
+      background: var(--tv-soft);
+      border: 1px solid var(--tv);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      padding: 22px 16px;
+      text-align: center;
+      color: var(--text-sec);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div>
+        <div class="title"><span>🎬</span><span>CineRadar</span></div>
+        <div class="subtitle" id="header-sub">Profilo Utente • Film &amp; Serie TV</div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn add-top" id="top-add-btn" title="Aggiungi Film o Serie TV" aria-label="Aggiungi">+</button>
+        <button class="icon-btn" id="open-settings-btn" title="Impostazioni, Import TodoMovies & Backup" aria-label="Impostazioni">⚙️</button>
+        <button class="icon-btn" id="theme-btn" title="Cambia tema" aria-label="Cambia tema">☀️</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: PROFILO UTENTE PULITO -->
+    <section class="tab-page active" id="page-home">
+      <div class="card profile-hero">
+        <div class="lbl" style="margin-bottom:0;">Tempo Totale di Visione</div>
+
+        <div class="dhms-grid">
+          <div class="dhms-cell"><div class="dhms-num" id="cnt-d">0</div><div class="dhms-lbl">GIORNI</div></div>
+          <div class="dhms-cell"><div class="dhms-num" id="cnt-h">00</div><div class="dhms-lbl">ORE</div></div>
+          <div class="dhms-cell"><div class="dhms-num" id="cnt-m">00</div><div class="dhms-lbl">MINUTI</div></div>
+          <div class="dhms-cell"><div class="dhms-num" id="cnt-s">00</div><div class="dhms-lbl">SECONDI</div></div>
+        </div>
+
+        <div class="chart-style-bar" id="chart-theme-bar"></div>
+        <div id="chart-stage" style="width:100%; display:flex; justify-content:center;"></div>
+
+        <div class="split-grid">
+          <div class="split-card" id="card-jump-film">
+            <div class="split-title"><span style="color:var(--film);">●</span><span>🎬 Film</span></div>
+            <div class="split-big-count" id="film-seen-total">0 film visti</div>
+            <div class="split-sub" id="film-wl-sub">0 da vedere</div>
+          </div>
+          <div class="split-card" id="card-jump-tv">
+            <div class="split-title"><span style="color:var(--tv);">●</span><span>📺 Serie TV</span></div>
+            <div class="split-big-count" id="tv-ep-total">0 episodi visti</div>
+            <div class="split-sub" id="tv-wl-sub">0 serie • 0 da vedere</div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="home-add-cta">
+        <span style="font-size:1.2rem; line-height:1;">+</span>
+        <span>Aggiungi Film o Serie TV</span>
+      </button>
+
+      <div class="empty-box" id="first-run-hint" style="display:none; cursor:pointer;">
+        📥 Non hai ancora importato i tuoi film? Tocca qui (o <strong>⚙️</strong> in alto) per caricare il file CSV di <strong>TodoMovies</strong>!
+      </div>
+    </section>
+
+    <!-- TAB 2: FILM -->
+    <section class="tab-page" id="page-film">
+      <div class="seg-bar" id="film-seg">
+        <button type="button" class="seg-btn active" data-state="watched">✓ Visti (<span id="cnt-film-w">0</span>)</button>
+        <button type="button" class="seg-btn" data-state="watchlist">🔖 Da vedere (<span id="cnt-film-wl">0</span>)</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="film-search" class="search-input" placeholder="Cerca nei tuoi film o trova un nuovo film..." autocomplete="off" />
+        <button type="button" class="btn-sec" id="film-online-btn" style="background:var(--film); color:#fff; border:none;">Cerca 🌐</button>
+      </div>
+
+      <div class="online-box" id="film-online-box"></div>
+
+      <div class="chip-bar" id="film-sort-bar">
+        <button type="button" class="chip active" data-sort="recent">Aggiunta</button>
+        <button type="button" class="chip" data-sort="release">Data di rilascio</button>
+        <button type="button" class="chip" data-sort="alpha">A → Z</button>
+        <button type="button" class="chip" data-sort="rating">Voto</button>
+        <button type="button" class="chip" data-sort="rewatch">Più rivisti</button>
+      </div>
+
+      <div class="media-list" id="film-list"></div>
+      <button type="button" class="btn-sec" id="film-more-btn" style="display:none; width:100%;">Mostra altri 40 film</button>
+    </section>
+
+    <!-- TAB 3: SERIE TV -->
+    <section class="tab-page" id="page-tv">
+      <div class="seg-bar" id="tv-seg">
+        <button type="button" class="seg-btn active" data-state="watched">✓ Viste (<span id="cnt-tv-w">0</span>)</button>
+        <button type="button" class="seg-btn" data-state="watchlist">🔖 Da vedere (<span id="cnt-tv-wl">0</span>)</button>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-ico">🔍</span>
+        <input type="text" id="tv-search" class="search-input" placeholder="Cerca Serie TV (es. Loki, Severance...)" autocomplete="off" />
+        <button type="button" class="btn-sec" id="tv-online-btn" style="background:var(--tv); color:#0B1120; border:none;">Cerca 🌐</button>
+      </div>
+
+      <div class="online-box" id="tv-online-box"></div>
+      <div class="media-list" id="tv-list"></div>
+    </section>
+
+    <!-- TAB 4: TOP DEL MESE -->
+    <section class="tab-page" id="page-discover">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <span style="font-size:1rem; font-weight:800;">🏆 Migliori Uscite del Mese</span>
+        <div style="display:flex; gap:4px;">
+          <button type="button" class="chip active" id="top-n-5">Top 5</button>
+          <button type="button" class="chip" id="top-n-10">Top 10</button>
+        </div>
+      </div>
+
+      <div class="seg-bar" id="discover-mode-seg">
+        <button type="button" class="seg-btn active" data-dmode="critics">⭐ Più Acclamati (Critica)</button>
+        <button type="button" class="seg-btn" data-dmode="upcoming">🗓️ Prossime Uscite</button>
+      </div>
+
+      <button type="button" class="btn-sec" id="load-top-btn">↻ Aggiorna Classifica del Mese</button>
+      <div class="media-list" id="top-month-list"></div>
+    </section>
+  </div>
+
+  <!-- Bottom 4 Tabs -->
+  <nav class="bottom-nav" aria-label="Navigazione principale">
+    <button class="nav-btn active" data-tab="home">
+      <span class="ico">⏱️</span>
+      <span>Profilo</span>
+    </button>
+    <button class="nav-btn" data-tab="film">
+      <span class="ico">🎬</span>
+      <span>Film</span>
+    </button>
+    <button class="nav-btn" data-tab="tv">
+      <span class="ico">📺</span>
+      <span>Serie TV</span>
+    </button>
+    <button class="nav-btn" data-tab="discover">
+      <span class="ico">🏆</span>
+      <span>Top Mese</span>
+    </button>
+  </nav>
+
+  <!-- Modal: Aggiungi Nuovo Film / Serie TV (Ricerca Online + Manuale) -->
+  <div class="modal-backdrop" id="quick-add-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.08rem; font-weight:800;">➕ Aggiungi Film o Serie TV</div>
+        <button class="icon-btn" data-close="quick-add-modal">✕</button>
+      </div>
+
+      <div class="seg-bar" id="qa-mode-seg">
+        <button type="button" class="seg-btn active" data-qamode="online">🌐 Cerca Online</button>
+        <button type="button" class="seg-btn" data-qamode="manual">✏️ Manuale</button>
+      </div>
+
+      <div id="qa-online-pane" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="search-wrap">
+          <span class="search-ico">🔎</span>
+          <input type="text" id="qa-search-input" class="search-input" placeholder="Scrivi titolo (es. Loki, Dune, Gladiator...)" autocomplete="off" />
+          <button type="button" class="btn-sec" id="qa-search-btn" style="background:var(--film); color:#fff; border:none;">Cerca</button>
+        </div>
+        <div class="media-list" id="qa-results" style="display:none;"></div>
+      </div>
+
+      <form id="manual-form" style="display:none; flex-direction:column; gap:11px;">
+        <div>
+          <div class="lbl">Tipo</div>
+          <select id="mf-type" class="input">
+            <option value="movie">🎬 Film</option>
+            <option value="tv">📺 Serie TV</option>
+          </select>
+        </div>
+        <div>
+          <div class="lbl">Titolo</div>
+          <input type="text" id="mf-title" class="input" placeholder="Es. Interstellar / Loki" required />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div>
+            <div class="lbl">Stato</div>
+            <select id="mf-watched" class="input">
+              <option value="1">✓ Già visto</option>
+              <option value="0">🔖 Da vedere</option>
+            </select>
+          </div>
+          <div>
+            <div class="lbl">Durata (min / ep.)</div>
+            <input type="number" id="mf-runtime" class="input" value="110" min="1" required />
+          </div>
+        </div>
+        <div id="mf-ep-wrap" style="display:none;">
+          <div class="lbl">Episodi visti</div>
+          <input type="number" id="mf-episodes" class="input" value="10" min="1" />
+        </div>
+        <button type="submit" class="btn-primary">Salva in Libreria</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Dettaglio Film / Serie TV -->
+  <div class="modal-backdrop" id="detail-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.08rem; font-weight:800;" id="dm-title">Titolo</div>
+        <button class="icon-btn" data-close="detail-modal">✕</button>
+      </div>
+
+      <div style="display:flex; gap:12px; align-items:flex-start;">
+        <div class="poster-box" id="dm-poster" style="width:84px; height:126px;">🎬</div>
+        <div style="flex:1; display:flex; flex-direction:column; gap:5px;">
+          <div class="subtitle" id="dm-meta"></div>
+          <div class="stars-row" id="dm-stars"></div>
+          <div style="font-size:0.81rem; line-height:1.4; color:var(--text-sec);" id="dm-overview"></div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-primary" id="dm-toggle-watched">✓ Segna come Visto</button>
+
+      <div class="counter-box">
+        <div>
+          <div style="font-size:0.86rem; font-weight:700;">🔁 Volte visto</div>
+          <div class="subtitle" id="dm-total-item-time">0m totali</div>
+        </div>
+        <div class="stepper">
+          <button type="button" class="step-btn" id="dm-rw-minus">−</button>
+          <span style="font-family:var(--mono); font-weight:800; min-width:26px; text-align:center;" id="dm-rw-val">×1</span>
+          <button type="button" class="step-btn" id="dm-rw-plus">+</button>
+        </div>
+      </div>
+
+      <div id="dm-tv-seasons-wrap" style="display:none; flex-direction:column; gap:9px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.88rem; font-weight:800;" id="dm-tv-seasons-summary">📺 Stagioni &amp; Episodi</span>
+          <button type="button" class="btn-sec" id="dm-refresh-tv-btn" style="padding:5px 9px; font-size:0.72rem;">↻ Aggiorna episodi</button>
+        </div>
+        <div id="dm-next-ep-banner" style="display:none;"></div>
+        <div id="dm-seasons-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+        <div id="dm-next-season-box" style="display:none;"></div>
+      </div>
+
+      <div class="counter-box">
+        <div>
+          <div style="font-size:0.84rem; font-weight:700;" id="dm-rt-label">⏱️ Durata (minuti)</div>
+          <div class="subtitle" id="dm-rt-source">Stimata</div>
+        </div>
+        <input type="number" id="dm-runtime-input" class="input" style="width:84px; text-align:right; font-family:var(--mono); font-weight:700;" min="1" max="600" />
+      </div>
+
+      <button type="button" class="btn-sec" id="dm-delete-btn" style="color:var(--film); border-color:var(--film-soft);">🗑️ Rimuovi dalla libreria</button>
+    </div>
+  </div>
+
+  <!-- Modal: Impostazioni, Import TodoMovies CSV, TMDB Sync & Backup -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div style="font-size:1.06rem; font-weight:800;">⚙️ Impostazioni, Import &amp; Backup</div>
+        <button class="icon-btn" data-close="settings-modal">✕</button>
+      </div>
+
+      <div class="card" style="padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div class="lbl" style="margin:0;">📥 Importa Backup TodoMovies (.csv)</div>
+        <div style="font-size:0.79rem; color:var(--text-sec);">Carica il tuo file <code>TodoMovies_4.20_DB_...csv</code> per importare tutti i tuoi film.</div>
+        <button type="button" class="btn-primary" id="import-csv-btn">📂 Scegli file CSV TodoMovies</button>
+        <input type="file" id="import-csv-file" accept=".csv,text/csv,text/comma-separated-values" style="display:none;" />
+        <div class="subtitle" id="import-status-txt"></div>
+      </div>
+
+      <div class="card" style="padding:12px; display:flex; flex-direction:column; gap:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="lbl" style="margin:0;">🔑 API Key TMDB (Locandine HD &amp; Top Mese)</span>
+          <span class="subtitle" id="tmdb-key-badge">Manca</span>
+        </div>
+        <div style="font-size:0.76rem; color:var(--text-sec); line-height:1.4;">
+          Gratis su <strong>themoviedb.org</strong> → <em>Impostazioni → API</em>. (Senza chiave l'app usa comunque Apple/iTunes per le locandine visibili!).
+        </div>
+        <input type="password" id="set-tmdb-input" class="input" placeholder="Incolla chiave TMDB..." autocomplete="off" />
+        <button type="button" class="btn-sec" id="save-tmdb-btn" style="background:var(--tv-soft); color:var(--tv); border-color:var(--tv);">Salva Chiave TMDB</button>
+        <div class="subtitle" id="sync-progress-txt">0 / 0 titoli con locandina e durata esatta</div>
+        <button type="button" class="btn-sec" id="sync-tmdb-btn">⚡ Scarica tutte le Locandine &amp; Durate</button>
+      </div>
+
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn-sec" id="export-json-btn" style="flex:1;">⬇️ Backup JSON</button>
+        <button type="button" class="btn-sec" id="import-json-btn" style="flex:1;">⬆️ Ripristina JSON</button>
+        <input type="file" id="import-json-file" accept=".json,application/json" style="display:none;" />
+      </div>
+
+      <button type="button" id="force-refresh-btn" style="background:transparent; border:none; font-family:var(--mono); font-size:0.7rem; color:var(--text-muted); cursor:pointer; padding:4px;">
+        ↻ Aggiorna versione app
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const AVG_MOVIE_MIN = 108;
+      const AVG_EP_MIN = 45;
+
+      const LS = {
+        TMDB_KEY: 'cineradar_tmdb_key_v1',
+        THEME: 'cineradar_theme_v1',
+        CHART_STYLE: 'cineradar_chart_style_v1',
+        LAST_IMPORT: 'cineradar_last_import_v1'
+      };
+
+      const CHART_THEMES = [
+        { id: 'neon', label: '✨ Neon Glow' },
+        { id: 'orbital', label: '🛰️ Orbitale' },
+        { id: 'glass', label: '💎 Vetro 3D' },
+        { id: 'plasma', label: '🔥 Plasma' },
+        { id: 'reel', label: '🎞️ Barre Reel' }
+      ];
+
+      const MediaDB = {
+        db: null,
+        async init() {
+          if (this.db) return this.db;
+          return new Promise((resolve, reject) => {
+            const req = indexedDB.open('cineradar_db_v1', 1);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('items')) db.createObjectStore('items', { keyPath: 'id' });
+            };
+            req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+            req.onerror = () => reject(req.error);
+          });
+        },
+        async getAll() {
+          const db = await this.init();
+          return new Promise((resolve) => {
+            const req = db.transaction('items', 'readonly').objectStore('items').getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          });
+        },
+        async putMany(arr) {
+          const db = await this.init();
+          return new Promise((resolve, reject) => {
+            const tx = db.transaction('items', 'readwrite');
+            const store = tx.objectStore('items');
+            arr.forEach((it) => store.put(it));
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+        },
+        async putOne(item) { return this.putMany([item]); },
+        async deleteOne(id) {
+          const db = await this.init();
+          return new Promise((resolve) => {
+            const tx = db.transaction('items', 'readwrite');
+            tx.objectStore('items').delete(id);
+            tx.oncomplete = () => resolve();
+          });
+        }
+      };
+
+      let items = [];
+      let itemsById = new Map();
+      let tmdbKey = localStorage.getItem(LS.TMDB_KEY) || '';
+      let chartStyle = localStorage.getItem(LS.CHART_STYLE) || 'neon';
+
+      let filmStateFilter = 'watched';
+      let filmSort = 'recent';
+      let filmQuery = '';
+      let filmLimit = 40;
+
+      let tvStateFilter = 'watched';
+      let tvQuery = '';
+
+      let topCount = 5;
+      let discoverMode = 'critics';
+      let activePieSlice = null;
+      let activeDetailId = null;
+      let syncRunning = false;
+      let openSeasons = new Set([1]);
+
+      const esc = (s) => String(s || '').replace(/[&<>"']/g, (m) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+      const todayIso = () => new Date().toISOString().slice(0, 10);
+
+      function rebuildMap() { itemsById = new Map(items.map((x) => [x.id, x])); }
+
+      function renderStars(rating) {
+        const r = Math.max(0, Math.min(5, Math.round(Number(rating || 0))));
+        if (!r) return '';
+        return `<span class="stars-row">${'★'.repeat(r)}<span class="stars-empty">${'★'.repeat(5 - r)}</span></span>`;
+      }
+
+      function daysUntil(dateStr) {
+        if (!dateStr) return null;
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const target = new Date(dateStr + 'T00:00:00');
+        if (isNaN(target.getTime())) return null;
+        return Math.round((target - today) / 86400000);
+      }
+
+      function formatCountdown(dateStr) {
+        const d = daysUntil(dateStr);
+        if (d === null) return '';
+        if (d === 0) return 'Esce OGGI!';
+        if (d === 1) return 'Esce domani';
+        if (d < 30) return `Tra ${d} giorni (${dateStr})`;
+        const months = Math.round(d / 30);
+        return `Tra ~${months} ${months === 1 ? 'mese' : 'mesi'} (${dateStr})`;
+      }
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        document.getElementById('theme-btn').textContent = t === 'dark' ? '☀️' : '🌙';
+        document.getElementById('meta-theme-color').setAttribute('content', t === 'dark' ? '#000000' : '#F3F4F8');
+        localStorage.setItem(LS.THEME, t);
+      }
+      applyTheme(localStorage.getItem(LS.THEME) || 'dark');
+      document.getElementById('theme-btn').addEventListener('click', () => {
+        applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('force-refresh-btn').addEventListener('click', () => {
+        window.location.replace(window.location.pathname + '?v=' + Date.now());
+      });
+
+      function switchTab(name) {
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.tab-page').forEach((p) => p.classList.remove('active'));
+        document.getElementById(`page-${name}`).classList.add('active');
+      }
+      document.querySelectorAll('.nav-btn').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+      // ==========================================
+      // WATCH-TIME MATH & CENTERED DONUT RING CHART
+      // ==========================================
+      function getTvWatchedStats(it) {
+        if (Array.isArray(it.seasonsData) && it.seasonsData.length > 0) {
+          let eps = 0, mins = 0;
+          it.seasonsData.forEach((s) => {
+            (s.episodes || []).forEach((ep) => {
+              if (ep.watched) {
+                eps++;
+                mins += (Number(ep.runtime) > 0 ? Number(ep.runtime) : (Number(it.runtime) || AVG_EP_MIN));
+              }
+            });
+          });
+          return { eps, mins };
+        }
+        const eps = it.watched ? Math.max(1, Number(it.episodesWatched || 1)) : 0;
+        const mins = eps * (Number(it.runtime) > 0 ? Number(it.runtime) : AVG_EP_MIN);
+        return { eps, mins };
+      }
+
+      function getItemSeconds(it) {
+        const rw = Math.max(1, Number(it.rewatches || 1));
+        if (it.type === 'tv') {
+          const { eps, mins } = getTvWatchedStats(it);
+          if (!it.watched && eps === 0) return 0;
+          return Math.round(mins * rw * 60);
+        }
+        if (!it.watched) return 0;
+        const min = Number(it.runtime) > 0 ? Number(it.runtime) : AVG_MOVIE_MIN;
+        return Math.round(min * rw * 60);
+      }
+
+      function formatDHMS(totalSec) {
+        const s = Math.max(0, Math.round(totalSec));
+        return {
+          d: Math.floor(s / 86400),
+          h: Math.floor((s % 86400) / 3600),
+          m: Math.floor((s % 3600) / 60),
+          sec: s % 60
+        };
+      }
+
+      function renderChartThemesBar() {
+        const bar = document.getElementById('chart-theme-bar');
+        bar.innerHTML = '';
+        CHART_THEMES.forEach((ct) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `chip ${chartStyle === ct.id ? 'active' : ''}`;
+          b.textContent = ct.label;
+          b.addEventListener('click', () => {
+            chartStyle = ct.id;
+            localStorage.setItem(LS.CHART_STYLE, ct.id);
+            renderHomeDashboard();
+          });
+          bar.appendChild(b);
+        });
+      }
+
+      function renderHomeDashboard() {
+        renderChartThemesBar();
+
+        const films = items.filter((x) => x.type !== 'tv');
+        const tvs = items.filter((x) => x.type === 'tv');
+
+        const filmWatched = films.filter((x) => x.watched);
+        const filmWatchlist = films.filter((x) => !x.watched);
+        const tvWatched = tvs.filter((x) => x.watched || getTvWatchedStats(x).eps > 0);
+        const tvWatchlist = tvs.filter((x) => !x.watched && getTvWatchedStats(x).eps === 0);
+
+        const filmSec = filmWatched.reduce((s, it) => s + getItemSeconds(it), 0);
+        const tvSec = tvWatched.reduce((s, it) => s + getItemSeconds(it), 0);
+        const totalSec = filmSec + tvSec;
+
+        const dhms = formatDHMS(totalSec);
+        document.getElementById('cnt-d').textContent = dhms.d.toLocaleString('it-IT');
+        document.getElementById('cnt-h').textContent = String(dhms.h).padStart(2, '0');
+        document.getElementById('cnt-m').textContent = String(dhms.m).padStart(2, '0');
+        document.getElementById('cnt-s').textContent = String(dhms.sec).padStart(2, '0');
+
+        const totalEpisodesWatched = tvWatched.reduce((s, it) => s + getTvWatchedStats(it).eps * Math.max(1, Number(it.rewatches || 1)), 0);
+
+        document.getElementById('film-seen-total').textContent = `${filmWatched.length.toLocaleString('it-IT')} film visti`;
+        document.getElementById('film-wl-sub').textContent = `${filmWatchlist.length.toLocaleString('it-IT')} da vedere`;
+        document.getElementById('tv-ep-total').textContent = `${totalEpisodesWatched.toLocaleString('it-IT')} episodi visti`;
+        document.getElementById('tv-wl-sub').textContent = `${tvWatched.length} serie • ${tvWatchlist.length} da vedere`;
+
+        document.getElementById('first-run-hint').style.display = items.length === 0 ? 'block' : 'none';
+
+        // Update Settings Badges
+        const exactCount = items.filter((x) => x.poster).length;
+        document.getElementById('sync-progress-txt').textContent = `${exactCount} / ${items.length} titoli con locandina salvata`;
+        const badge = document.getElementById('tmdb-key-badge');
+        badge.textContent = tmdbKey.trim().length > 10 ? '✓ Attiva' : 'Opzionale';
+        badge.style.color = tmdbKey.trim().length > 10 ? 'var(--ok)' : 'var(--text-sec)';
+        const lastImp = localStorage.getItem(LS.LAST_IMPORT);
+        if (lastImp) document.getElementById('import-status-txt').textContent = lastImp;
+
+        const stage = document.getElementById('chart-stage');
+        stage.innerHTML = '';
+
+        const filmPct = totalSec > 0 ? (filmSec / totalSec) * 100 : 0;
+        const tvPct = totalSec > 0 ? (tvSec / totalSec) * 100 : 0;
+
+        if (chartStyle === 'reel') {
+          const box = document.createElement('div');
+          box.className = 'reel-chart-box';
+          box.innerHTML = `
+            <div class="reel-bar-row">
+              <div class="reel-bar-head"><span>🎬 FILM</span><span style="color:var(--film);">${filmPct.toFixed(1)}%</span></div>
+              <div class="reel-track"><div class="reel-fill" style="width:${filmPct.toFixed(1)}%; background:linear-gradient(90deg, #E11D48, #FB7185);"></div></div>
+            </div>
+            <div class="reel-bar-row">
+              <div class="reel-bar-head"><span>📺 SERIE TV</span><span style="color:var(--tv);">${tvPct.toFixed(1)}%</span></div>
+              <div class="reel-track"><div class="reel-fill" style="width:${tvPct.toFixed(1)}%; background:linear-gradient(90deg, #0284C7, #38BDF8);"></div></div>
+            </div>
+          `;
+          stage.appendChild(box);
+          return;
+        }
+
+        // Sleek Ring Donut (fixed .pie-stage class so .pie-center stays dead-center!)
+        const wrap = document.createElement('div');
+        wrap.className = 'pie-stage';
+
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 220 220');
+        svg.classList.add('pie-svg');
+
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        const gFilm1 = chartStyle === 'plasma' ? '#F59E0B' : '#E11D48';
+        const gFilm2 = chartStyle === 'plasma' ? '#EC4899' : '#FB7185';
+        const gTv1 = chartStyle === 'plasma' ? '#8B5CF6' : '#0284C7';
+        const gTv2 = chartStyle === 'plasma' ? '#06B6D4' : '#38BDF8';
+
+        defs.innerHTML = `
+          <linearGradient id="grad-film" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${gFilm1}"/><stop offset="100%" stop-color="${gFilm2}"/>
+          </linearGradient>
+          <linearGradient id="grad-tv" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${gTv1}"/><stop offset="100%" stop-color="${gTv2}"/>
+          </linearGradient>
+          <filter id="neon-glow" x="-25%" y="-25%" width="150%" height="150%">
+            <feGaussianBlur stdDeviation="5" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        `;
+        svg.appendChild(defs);
+
+        const cx = 110, cy = 110, r = 82;
+        const C = 2 * Math.PI * r;
+
+        if (chartStyle === 'orbital') {
+          const outer = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          outer.setAttribute('cx', cx); outer.setAttribute('cy', cy); outer.setAttribute('r', 103);
+          outer.setAttribute('fill', 'none'); outer.setAttribute('stroke', 'var(--border-strong)');
+          outer.setAttribute('stroke-width', '1.8'); outer.setAttribute('stroke-dasharray', '4 6');
+          svg.appendChild(outer);
+
+          const inner = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          inner.setAttribute('cx', cx); inner.setAttribute('cy', cy); inner.setAttribute('r', 63);
+          inner.setAttribute('fill', 'none'); inner.setAttribute('stroke', 'var(--border)');
+          inner.setAttribute('stroke-width', '1');
+          svg.appendChild(inner);
+        }
+
+        // Background Ring Track
+        const track = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        track.setAttribute('cx', cx); track.setAttribute('cy', cy); track.setAttribute('r', r);
+        track.setAttribute('fill', 'none');
+        track.setAttribute('stroke', 'var(--surface-2)');
+        track.setAttribute('stroke-width', '26');
+        svg.appendChild(track);
+
+        const slices = [
+          { id: 'film', label: '🎬 Film', sec: filmSec, pct: filmPct, fill: 'url(#grad-film)' },
+          { id: 'tv', label: '📺 Serie TV', sec: tvSec, pct: tvPct, fill: 'url(#grad-tv)' }
+        ].filter((s) => s.sec > 0);
+
+        if (slices.length > 0) {
+          const gRot = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          gRot.setAttribute('transform', `rotate(-90 ${cx} ${cy})`);
+          if (chartStyle === 'neon' || chartStyle === 'plasma') gRot.setAttribute('filter', 'url(#neon-glow)');
+          svg.appendChild(gRot);
+
+          let offset = 0;
+          slices.forEach((sl) => {
+            const len = (sl.pct / 100) * C;
+            const isAct = activePieSlice === sl.id;
+            const isDim = activePieSlice !== null && !isAct;
+
+            const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            arc.setAttribute('cx', cx); arc.setAttribute('cy', cy); arc.setAttribute('r', r);
+            arc.setAttribute('fill', 'none');
+            arc.setAttribute('stroke', sl.fill);
+            arc.setAttribute('stroke-width', isAct ? '30' : '25');
+            arc.setAttribute('stroke-dasharray', `${len} ${C}`);
+            arc.setAttribute('stroke-dashoffset', `${-offset}`);
+            arc.classList.add('pie-arc');
+            if (isAct) arc.classList.add('active');
+            if (isDim) arc.classList.add('dimmed');
+            arc.addEventListener('click', () => {
+              activePieSlice = activePieSlice === sl.id ? null : sl.id;
+              renderHomeDashboard();
+            });
+            gRot.appendChild(arc);
+            offset += len;
+          });
+
+          if (chartStyle === 'glass') {
+            const gloss = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            gloss.setAttribute('d', `M ${cx - 58} ${cy - 42} A 74 74 0 0 1 ${cx + 50} ${cy - 52}`);
+            gloss.setAttribute('fill', 'none');
+            gloss.setAttribute('stroke', 'rgba(255,255,255,0.42)');
+            gloss.setAttribute('stroke-width', '6');
+            gloss.setAttribute('stroke-linecap', 'round');
+            gloss.style.pointerEvents = 'none';
+            svg.appendChild(gloss);
+          }
+        }
+
+        const activeSl = slices.find((s) => s.id === activePieSlice);
+        const cSec = activeSl ? activeSl.sec : totalSec;
+        const cD = formatDHMS(cSec);
+        const cPct = activeSl ? activeSl.pct : (totalSec > 0 ? 100 : 0);
+        const totalHours = Math.floor(cSec / 3600);
+
+        const centerDiv = document.createElement('div');
+        centerDiv.className = 'pie-center';
+        centerDiv.innerHTML = `
+          <div class="pie-c-lbl">${activeSl ? activeSl.label : 'Totale'}</div>
+          <div class="pie-c-val">${totalHours.toLocaleString('it-IT')}h ${String(cD.m).padStart(2,'0')}m</div>
+          <div class="pie-c-pct" style="color:${activeSl?.id === 'tv' ? 'var(--tv)' : 'var(--film)'};">${cPct.toFixed(1)}%</div>
+        `;
+
+        wrap.appendChild(svg);
+        wrap.appendChild(centerDiv);
+        stage.appendChild(wrap);
+      }
+
+      document.getElementById('card-jump-film').addEventListener('click', () => switchTab('film'));
+      document.getElementById('card-jump-tv').addEventListener('click', () => switchTab('tv'));
+      document.getElementById('first-run-hint').addEventListener('click', () => openSettingsModal());
+
+      // ==========================================
+      // CSV IMPORTER (TodoMovies)
+      // ==========================================
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [], cell = '', inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { cell += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else cell += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === ',') { row.push(cell); cell = ''; }
+            else if (ch === '\r' && next === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; i++; }
+            else if (ch === '\n' || ch === '\r') { row.push(cell); rows.push(row); row = []; cell = ''; }
+            else cell += ch;
+          }
+        }
+        if (cell.length > 0 || row.length > 0) { row.push(cell); rows.push(row); }
+        return rows;
+      }
+
+      function normalizeTodoDate(dStr) {
+        const s = (dStr || '').trim();
+        const m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
+        if (m) {
+          let yy = Number(m[3]);
+          if (yy < 100) yy += (yy > 35 ? 1900 : 2000);
+          return `${yy}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`;
+        }
+        return s;
+      }
+
+      document.getElementById('import-csv-btn').addEventListener('click', () => document.getElementById('import-csv-file').click());
+
+      document.getElementById('import-csv-file').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('import-status-txt');
+        statusEl.textContent = '⏳ Importazione CSV in corso...';
+
+        const text = await file.text();
+        const rows = parseCsvRows(text);
+        if (rows.length < 2) { statusEl.textContent = '⚠️ File CSV non valido.'; return; }
+
+        const headers = rows[0].map((h) => h.trim().toLowerCase());
+        const idx = {
+          title: headers.findIndex((h) => h === 'title' || h.includes('titolo')),
+          genre: headers.findIndex((h) => h === 'genre' || h.includes('gener')),
+          rel: headers.findIndex((h) => h.includes('release')),
+          watched: headers.findIndex((h) => h === 'watched'),
+          rating: headers.findIndex((h) => h.includes('rating')),
+          url: headers.findIndex((h) => h.includes('tmdb url')),
+          tmdbId: headers.findIndex((h) => h === 'tmdb id' || h === 'tmdbid')
+        };
+
+        const batch = [];
+        let wCount = 0, wlCount = 0;
+
+        for (let r = 1; r < rows.length; r++) {
+          const cols = rows[r];
+          const title = (cols[idx.title] || '').trim();
+          if (!title) continue;
+
+          const tmdbId = idx.tmdbId >= 0 ? (cols[idx.tmdbId] || '').trim() : '';
+          const tmdbUrl = idx.url >= 0 ? (cols[idx.url] || '').trim() : '';
+          const isTv = /\/tv\//i.test(tmdbUrl);
+          const type = isTv ? 'tv' : 'movie';
+          const id = tmdbId ? `${type}-${tmdbId}` : `${type}-csv-${r}`;
+
+          const wVal = idx.watched >= 0 ? (cols[idx.watched] || '').trim().toLowerCase() : '1';
+          const watched = wVal === '1' || wVal === 'true' || wVal === 'yes' || wVal === 'si';
+          if (watched) wCount++; else wlCount++;
+
+          const existing = itemsById.get(id);
+          batch.push({
+            id, tmdbId: tmdbId || null, type, title,
+            genre: idx.genre >= 0 ? (cols[idx.genre] || '').trim() : '',
+            releaseDate: idx.rel >= 0 ? normalizeTodoDate(cols[idx.rel]) : '',
+            watched,
+            rewatches: existing ? existing.rewatches : 1,
+            episodesWatched: existing ? existing.episodesWatched : (isTv ? 10 : 1),
+            seasonsData: existing?.seasonsData || null,
+            tvStatus: existing?.tvStatus || '',
+            nextEpisode: existing?.nextEpisode || null,
+            rating: (idx.rating >= 0 ? Number(cols[idx.rating] || 0) : 0) || (existing?.rating || 0),
+            runtime: existing?.runtime || (isTv ? AVG_EP_MIN : AVG_MOVIE_MIN),
+            exactRuntime: existing?.exactRuntime || false,
+            poster: existing?.poster || '',
+            overview: existing?.overview || '',
+            orderIdx: rows.length - r
+          });
+        }
+
+        await MediaDB.putMany(batch);
+        items = await MediaDB.getAll();
+        rebuildMap();
+
+        const msg = `✓ Importati ${wCount} visti + ${wlCount} da vedere (${batch.length} totali)!`;
+        localStorage.setItem(LS.LAST_IMPORT, msg);
+        statusEl.textContent = msg;
+        e.target.value = '';
+        renderAll();
+      });
+
+      // ==========================================
+      // POSTER & METADATA ENRICHMENT (TMDB + Keyless Apple iTunes JSONP + TVmaze!)
+      // ==========================================
+      async function tmdbFetch(pathWithQuery) {
+        const key = tmdbKey.trim();
+        if (!key) throw new Error('Chiave TMDB mancante.');
+        const isBearer = key.length > 45;
+        const sep = pathWithQuery.includes('?') ? '&' : '?';
+        const url = isBearer
+          ? `https://api.themoviedb.org/3${pathWithQuery}`
+          : `https://api.themoviedb.org/3${pathWithQuery}${sep}api_key=${encodeURIComponent(key)}`;
+        const headers = isBearer ? { Authorization: `Bearer ${key}` } : {};
+        const res = await fetch(url, { headers });
+        if (!res.ok) throw new Error(`TMDB HTTP ${res.status}`);
+        return res.json();
+      }
+
+      function itunesSearchMoviesJsonp(term, limit = 5) {
+        return new Promise((resolve) => {
+          const cb = 'itCb_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+          const s = document.createElement('script');
+          const timer = setTimeout(() => { clean(); resolve([]); }, 4500);
+          function clean() {
+            clearTimeout(timer);
+            try { delete window[cb]; } catch (e) { window[cb] = undefined; }
+            if (s.parentNode) s.parentNode.removeChild(s);
+          }
+          window[cb] = (data) => { clean(); resolve(data?.results || []); };
+          s.onerror = () => { clean(); resolve([]); };
+          s.src = `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&media=movie&entity=movie&country=IT&limit=${limit}&callback=${cb}`;
+          document.body.appendChild(s);
+        });
+      }
+
+      async function enrichMovieAndPatchDom(it) {
+        if (it.poster && it.exactRuntime) return false;
+        let updated = false;
+
+        if (it.tmdbId && tmdbKey.trim().length > 10) {
+          try {
+            const data = await tmdbFetch(`/movie/${it.tmdbId}?language=it-IT`);
+            if (data.runtime > 0) it.runtime = data.runtime;
+            it.exactRuntime = true;
+            if (!it.releaseDate && data.release_date) it.releaseDate = data.release_date;
+            if (data.poster_path) it.poster = `https://image.tmdb.org/t/p/w200${data.poster_path}`;
+            if (data.overview) it.overview = data.overview;
+            if (data.title) it.title = data.title;
+            updated = true;
+          } catch (e) {}
+        } else if (!it.poster) {
+          // Keyless Apple iTunes poster + runtime lookup!
+          const hits = await itunesSearchMoviesJsonp(it.title, 3);
+          const year = (it.releaseDate || '').slice(0, 4);
+          const best = hits.find((h) => year && (h.releaseDate || '').startsWith(year)) || hits[0];
+          if (best && best.artworkUrl100) {
+            it.poster = best.artworkUrl100.replace('100x100bb', '300x450bb');
+            if (best.trackTimeMillis > 0) {
+              it.runtime = Math.round(best.trackTimeMillis / 60000);
+              it.exactRuntime = true;
+            }
+            if (!it.overview && best.longDescription) it.overview = best.longDescription;
+            updated = true;
+          }
+        }
+
+        if (updated && it.poster) {
+          const box = document.querySelector(`[data-poster-for="${it.id}"]`);
+          if (box) box.innerHTML = `<img src="${it.poster}" alt=""/>`;
+        }
+        return updated;
+      }
+
+      async function fetchFullTvSeasons(it) {
+        const checkedSet = new Set();
+        (it.seasonsData || []).forEach((s) => {
+          (s.episodes || []).forEach((ep) => { if (ep.watched) checkedSet.add(`${s.seasonNumber}-${ep.epNum}`); });
+        });
+
+        if (it.tmdbId && tmdbKey.trim().length > 10) {
+          const show = await tmdbFetch(`/tv/${it.tmdbId}?language=it-IT`);
+          if (show.poster_path) it.poster = `https://image.tmdb.org/t/p/w200${show.poster_path}`;
+          if (show.overview) it.overview = show.overview;
+          if (show.name) it.title = show.name;
+          if (show.first_air_date) it.releaseDate = show.first_air_date;
+          it.tvStatus = show.status || '';
+          it.inProduction = Boolean(show.in_production);
+          it.nextEpisode = show.next_episode_to_air ? {
+            season: show.next_episode_to_air.season_number,
+            ep: show.next_episode_to_air.episode_number,
+            name: show.next_episode_to_air.name,
+            airDate: show.next_episode_to_air.air_date
+          } : null;
+
+          const baseRt = (show.episode_run_time && show.episode_run_time[0]) || show.last_episode_to_air?.runtime || AVG_EP_MIN;
+          it.runtime = baseRt;
+          it.exactRuntime = true;
+
+          const validSeasons = (show.seasons || []).filter((s) => s.season_number >= 1);
+          const seasonsRes = await Promise.all(validSeasons.map((s) =>
+            tmdbFetch(`/tv/${it.tmdbId}/season/${s.season_number}?language=it-IT`).catch(() => null)
+          ));
+
+          const newSeasons = [];
+          const tIso = todayIso();
+          seasonsRes.forEach((sd, i) => {
+            const sMeta = validSeasons[i];
+            const sNum = sMeta.season_number;
+            const eps = (sd?.episodes || []).map((ep) => {
+              const aired = Boolean(ep.air_date && ep.air_date <= tIso);
+              const wasChecked = checkedSet.has(`${sNum}-${ep.episode_number}`);
+              return {
+                epNum: ep.episode_number,
+                name: ep.name || `Episodio ${ep.episode_number}`,
+                airDate: ep.air_date || '',
+                runtime: ep.runtime || baseRt,
+                watched: aired && (wasChecked || (it.watched && checkedSet.size === 0))
+              };
+            });
+            newSeasons.push({ seasonNumber: sNum, name: sMeta.name || `Stagione ${sNum}`, airDate: sMeta.air_date || '', episodes: eps });
+          });
+          it.seasonsData = newSeasons;
+        } else {
+          // Resolve TVmaze show ID if only title is known
+          let mzId = it.tvmazeId;
+          if (!mzId) {
+            const sr = await fetch(`https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(it.title)}`);
+            if (sr.ok) { const sData = await sr.json(); mzId = sData.id; it.tvmazeId = mzId; }
+          }
+          if (mzId) {
+            const res = await fetch(`https://api.tvmaze.com/shows/${mzId}?embed=episodes`);
+            if (res.ok) {
+              const show = await res.json();
+              if (show.image?.medium) it.poster = show.image.medium;
+              if (show.summary) it.overview = show.summary.replace(/<[^>]+>/g, '');
+              it.tvStatus = show.status === 'Running' ? 'Returning Series' : (show.status || '');
+              it.inProduction = show.status === 'Running';
+              const baseRt = show.averageRuntime || AVG_EP_MIN;
+              it.runtime = baseRt;
+              it.exactRuntime = true;
+
+              const bySeason = new Map();
+              const tIso = todayIso();
+              let nextEp = null;
+              (show._embedded?.episodes || []).forEach((ep) => {
+                if (!bySeason.has(ep.season)) bySeason.set(ep.season, []);
+                const aired = Boolean(ep.airdate && ep.airdate <= tIso);
+                if (!aired && ep.airdate && !nextEp) {
+                  nextEp = { season: ep.season, ep: ep.number, name: ep.name, airDate: ep.airdate };
+                }
+                const wasChecked = checkedSet.has(`${ep.season}-${ep.number}`);
+                bySeason.get(ep.season).push({
+                  epNum: ep.number,
+                  name: ep.name || `Episodio ${ep.number}`,
+                  airDate: ep.airdate || '',
+                  runtime: ep.runtime || baseRt,
+                  watched: aired && (wasChecked || (it.watched && checkedSet.size === 0))
+                });
+              });
+              it.nextEpisode = nextEp;
+              it.seasonsData = Array.from(bySeason.entries()).map(([sNum, eps]) => ({
+                seasonNumber: sNum, name: `Stagione ${sNum}`, airDate: eps[0]?.airDate || '', episodes: eps
+              }));
+            }
+          }
+        }
+
+        const stats = getTvWatchedStats(it);
+        it.episodesWatched = stats.eps;
+        if (stats.eps > 0) it.watched = true;
+        await MediaDB.putOne(it);
+      }
+
+      document.getElementById('sync-tmdb-btn').addEventListener('click', async () => {
+        const btn = document.getElementById('sync-tmdb-btn');
+        if (syncRunning) { syncRunning = false; btn.textContent = '⚡ Scarica tutte le Locandine & Durate'; return; }
+        if (tmdbKey.trim().length < 10) { alert('Inserisci prima la tua chiave TMDB sopra!'); return; }
+
+        const todo = items.filter((x) => x.tmdbId && (!x.exactRuntime || !x.poster));
+        if (!todo.length) { alert('Tutti i tuoi titoli hanno già locandine e durate esatte!'); return; }
+
+        syncRunning = true;
+        btn.textContent = '⏸️ Pausa Sincronizzazione';
+        const progEl = document.getElementById('sync-progress-txt');
+
+        for (let i = 0; i < todo.length && syncRunning; i += 10) {
+          const slice = todo.slice(i, i + 10);
+          await Promise.all(slice.map((it) => it.type === 'tv' ? fetchFullTvSeasons(it).catch(() => {}) : enrichMovieAndPatchDom(it)));
+          await MediaDB.putMany(slice);
+          const exactTot = items.filter((x) => x.poster).length;
+          progEl.textContent = `Scarico ${exactTot} / ${items.length} titoli...`;
+          if (i % 30 === 0) renderHomeDashboard();
+          await new Promise((r) => setTimeout(r, 280));
+        }
+
+        syncRunning = false;
+        btn.textContent = '⚡ Scarica tutte le Locandine & Durate';
+        renderAll();
+      });
+
+      // ==========================================
+      // RENDER FILM & SERIE TV LISTS (TodoMovies Poster Layout!)
+      // ==========================================
+      function makeMediaCard(it) {
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        const posterHtml = it.poster
+          ? `<img src="${it.poster}" loading="lazy" alt=""/>`
+          : `<span class="poster-fallback-title">${esc(it.title)}</span>`;
+
+        const year = (it.releaseDate || '').slice(0, 4);
+        const tIso = todayIso();
+        const isUpcoming = it.releaseDate && it.releaseDate > tIso;
+        const tvStats = it.type === 'tv' ? getTvWatchedStats(it) : null;
+        const mins = it.type === 'tv' ? tvStats.mins * (it.rewatches || 1) : (it.runtime || AVG_MOVIE_MIN) * (it.rewatches || 1);
+
+        const rwBadge = it.watched && (it.rewatches || 1) > 1 ? `<span class="badge-mini badge-rewatch">×${it.rewatches}</span>` : '';
+        const upBadge = isUpcoming ? `<span class="badge-mini badge-upcoming">Esce ${it.releaseDate}</span>` : '';
+        const nextEpBadge = it.type === 'tv' && it.nextEpisode?.airDate && it.nextEpisode.airDate > tIso
+          ? `<span class="badge-mini badge-tv">S${it.nextEpisode.season}E${it.nextEpisode.ep} ${formatCountdown(it.nextEpisode.airDate)}</span>`
+          : '';
+
+        const rtLabel = it.type === 'tv'
+          ? `${tvStats.eps} ep • ${mins} min`
+          : (it.watched ? `${mins} min` : (it.releaseDate || ''));
+
+        card.innerHTML = `
+          <div class="poster-box" data-poster-for="${it.id}">${posterHtml}</div>
+          <div class="media-info">
+            <div class="media-title">${esc(it.title)}</div>
+            <div class="media-sub-line">
+              ${year ? `<span>${year}</span>` : ''}
+              ${it.genre ? `<span>${esc(it.genre)}</span>` : ''}
+            </div>
+            ${renderStars(it.rating)}
+            <div class="media-badges-row">
+              <span class="subtitle">${it.exactRuntime ? '' : '~'}${rtLabel}</span>
+              ${rwBadge}${upBadge}${nextEpBadge}
+            </div>
+          </div>
+          ${it.watched ? `<button type="button" class="rw-btn" title="Rivisto +1">+1</button>` : ''}
+        `;
+
+        const rwBtn = card.querySelector('.rw-btn');
+        if (rwBtn) {
+          rwBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            it.rewatches = (it.rewatches || 1) + 1;
+            await MediaDB.putOne(it);
+            renderAll();
+          });
+        }
+
+        card.addEventListener('click', () => openDetailModal(it));
+        return card;
+      }
+
+      let posterQueueToken = 0;
+      async function autoFetchVisiblePosters(slice) {
+        const token = ++posterQueueToken;
+        const missing = slice.filter((x) => !x.poster);
+        if (!missing.length) return;
+
+        if (tmdbKey.trim().length > 10) {
+          for (let i = 0; i < missing.length; i += 8) {
+            if (token !== posterQueueToken) return;
+            const chunk = missing.slice(i, i + 8);
+            await Promise.all(chunk.map((x) => enrichMovieAndPatchDom(x)));
+            await MediaDB.putMany(chunk);
+          }
+          renderHomeDashboard();
+        } else {
+          // Keyless iTunes JSONP fallback for visible items
+          for (const it of missing.slice(0, 18)) {
+            if (token !== posterQueueToken) return;
+            const changed = await enrichMovieAndPatchDom(it);
+            if (changed) await MediaDB.putOne(it);
+            await new Promise((r) => setTimeout(r, 260));
+          }
+          renderHomeDashboard();
+        }
+      }
+
+      function renderFilmList() {
+        const allFilms = items.filter((x) => x.type !== 'tv');
+        document.getElementById('cnt-film-w').textContent = allFilms.filter((x) => x.watched).length;
+        document.getElementById('cnt-film-wl').textContent = allFilms.filter((x) => !x.watched).length;
+
+        let list = allFilms.filter((x) => (filmStateFilter === 'watched' ? x.watched : !x.watched));
+        if (filmQuery) list = list.filter((x) => x.title.toLowerCase().includes(filmQuery) || (x.genre || '').toLowerCase().includes(filmQuery));
+
+        if (filmSort === 'rewatch') list.sort((a, b) => (b.rewatches || 1) - (a.rewatches || 1));
+        else if (filmSort === 'rating') list.sort((a, b) => (b.rating || 0) - (a.rating || 0));
+        else if (filmSort === 'release') list.sort((a, b) => (b.releaseDate || '').localeCompare(a.releaseDate || ''));
+        else if (filmSort === 'alpha') list.sort((a, b) => a.title.localeCompare(b.title));
+        else list.sort((a, b) => (b.orderIdx || 0) - (a.orderIdx || 0));
+
+        const slice = list.slice(0, filmLimit);
+        const box = document.getElementById('film-list');
+        box.innerHTML = '';
+
+        if (!slice.length) {
+          box.style.display = 'none';
+          const emp = document.getElementById('film-empty') || document.createElement('div');
+          emp.id = 'film-empty';
+          emp.className = 'empty-box';
+          emp.innerHTML = `Nessun film in questa lista. Usa <strong>Cerca 🌐</strong> qui sopra oppure importa il CSV da <strong>⚙️</strong>!`;
+          box.parentNode.insertBefore(emp, box);
+          document.getElementById('film-more-btn').style.display = 'none';
+          return;
+        }
+        const oldEmp = document.getElementById('film-empty');
+        if (oldEmp) oldEmp.remove();
+        box.style.display = 'flex';
+
+        slice.forEach((it) => box.appendChild(makeMediaCard(it)));
+
+        const moreBtn = document.getElementById('film-more-btn');
+        if (list.length > filmLimit) {
+          moreBtn.style.display = 'block';
+          moreBtn.textContent = `Mostra altri 40 (${list.length - filmLimit} rimanenti)`;
+        } else {
+          moreBtn.style.display = 'none';
+        }
+
+        if (!syncRunning) autoFetchVisiblePosters(slice);
+      }
+
+      function renderTvList() {
+        const allTv = items.filter((x) => x.type === 'tv');
+        document.getElementById('cnt-tv-w').textContent = allTv.filter((x) => x.watched || getTvWatchedStats(x).eps > 0).length;
+        document.getElementById('cnt-tv-wl').textContent = allTv.filter((x) => !x.watched && getTvWatchedStats(x).eps === 0).length;
+
+        let list = allTv.filter((x) => {
+          const isW = x.watched || getTvWatchedStats(x).eps > 0;
+          return tvStateFilter === 'watched' ? isW : !isW;
+        });
+        if (tvQuery) list = list.filter((x) => x.title.toLowerCase().includes(tvQuery));
+        list.sort((a, b) => (b.orderIdx || 0) - (a.orderIdx || 0));
+
+        const box = document.getElementById('tv-list');
+        box.innerHTML = '';
+        if (!list.length) {
+          box.style.display = 'none';
+          const emp = document.getElementById('tv-empty') || document.createElement('div');
+          emp.id = 'tv-empty';
+          emp.className = 'empty-box';
+          emp.innerHTML = `Nessuna Serie TV salvata.<br />Scrivi un titolo sopra (es. <strong>Loki</strong>) e premi <strong>Cerca 🌐</strong>!`;
+          box.parentNode.insertBefore(emp, box);
+          return;
+        }
+        const oldEmp = document.getElementById('tv-empty');
+        if (oldEmp) oldEmp.remove();
+        box.style.display = 'flex';
+        list.slice(0, 60).forEach((it) => box.appendChild(makeMediaCard(it)));
+      }
+
+      // ==========================================
+      // ONLINE SEARCH (in Film, Serie TV, and Quick Add Modal!)
+      // ==========================================
+      function makeOnlineResultCard(r, fixedType, onSavedCloseModal = null) {
+        const type = fixedType || (r.media_type === 'tv' ? 'tv' : 'movie');
+        const id = r._fromTvmaze ? `tv-mz-${r.id}` : (r._fromItunes ? `movie-it-${r.id}` : `${type}-${r.id}`);
+        const existing = itemsById.get(id);
+        const relDate = r.release_date || r.first_air_date || '';
+        const isFuture = relDate && relDate > todayIso();
+        const posterUrl = r.poster_path ? `https://image.tmdb.org/t/p/w200${r.poster_path}` : (r._customPoster || '');
+
+        const card = document.createElement('div');
+        card.className = 'media-card';
+        card.innerHTML = `
+          <div class="poster-box">${posterUrl ? `<img src="${posterUrl}" alt=""/>` : `<span class="poster-fallback-title">${esc(r.title || r.name)}</span>`}</div>
+          <div class="media-info">
+            <div class="media-title">${esc(r.title || r.name)}</div>
+            <div class="media-sub-line">
+              <span>${type === 'tv' ? '📺 Serie TV' : '🎬 Film'}</span>
+              ${relDate ? `<span>• ${isFuture ? '🗓️ Esce il ' + relDate : relDate}</span>` : ''}
+              ${r.vote_average ? `<span class="badge-mini badge-score">★ ${Number(r.vote_average).toFixed(1)}</span>` : ''}
+            </div>
+            <div style="display:flex; gap:6px; margin-top:4px;">
+              <button type="button" class="btn-sec" data-act="w" style="padding:5px 9px; font-size:0.72rem; ${existing?.watched ? 'background:var(--ok-soft); color:var(--ok);' : ''}">✓ Visto</button>
+              <button type="button" class="btn-sec" data-act="wl" style="padding:5px 9px; font-size:0.72rem;">🔖 Da vedere</button>
+              ${type === 'tv' ? `<button type="button" class="btn-sec" data-act="open" style="padding:5px 9px; font-size:0.72rem; background:var(--tv-soft); color:var(--tv);">Stagioni →</button>` : ''}
+            </div>
+          </div>
+        `;
+
+        async function saveOnlineItem(watchedState, openModalAfter = false) {
+          let item = itemsById.get(id);
+          if (!item) {
+            item = {
+              id,
+              tmdbId: (r._fromTvmaze || r._fromItunes) ? null : String(r.id),
+              tvmazeId: r._fromTvmaze ? r.id : null,
+              type,
+              title: r.title || r.name,
+              genre: r._genre || '',
+              releaseDate: relDate,
+              watched: watchedState,
+              rewatches: 1,
+              episodesWatched: 1,
+              seasonsData: null,
+              tvStatus: '',
+              nextEpisode: null,
+              rating: r.vote_average ? Math.round(r.vote_average / 2) : 0,
+              runtime: r._rt || (type === 'tv' ? AVG_EP_MIN : AVG_MOVIE_MIN),
+              exactRuntime: Boolean(r._rt),
+              poster: posterUrl,
+              overview: r.overview || '',
+              orderIdx: Date.now()
+            };
+            items.unshift(item);
+          } else {
+            item.watched = watchedState;
+          }
+
+          if (type === 'tv') await fetchFullTvSeasons(item).catch(() => {});
+          else await enrichMovieAndPatchDom(item);
+
+          await MediaDB.putOne(item);
+          rebuildMap();
+          renderAll();
+          if (onSavedCloseModal) onSavedCloseModal();
+          if (openModalAfter) openDetailModal(item);
+        }
+
+        card.querySelector('[data-act="w"]').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await saveOnlineItem(true, type === 'tv');
+        });
+        card.querySelector('[data-act="wl"]').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          await saveOnlineItem(false, false);
+        });
+        const openBtn = card.querySelector('[data-act="open"]');
+        if (openBtn) {
+          openBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            openBtn.textContent = '...';
+            await saveOnlineItem(false, true);
+            openBtn.textContent = 'Stagioni →';
+          });
+        }
+        return card;
+      }
+
+      async function performOnlineSearch(query, mode /* 'movie' | 'tv' | 'multi' */, targetBox, onDoneCloseModal = null) {
+        if (!query.trim()) return;
+        targetBox.style.display = 'flex';
+        targetBox.classList.add('open');
+        targetBox.innerHTML = `<div class="subtitle" style="padding:6px;">⏳ Cerco "${esc(query)}" online...</div>`;
+
+        try {
+          if (tmdbKey.trim().length > 10) {
+            const ep = mode === 'multi'
+              ? `/search/multi?query=${encodeURIComponent(query)}&language=it-IT&include_adult=false`
+              : (mode === 'tv' ? `/search/tv?query=${encodeURIComponent(query)}&language=it-IT` : `/search/movie?query=${encodeURIComponent(query)}&language=it-IT`);
+            const data = await tmdbFetch(ep);
+            const hits = (data.results || []).filter((x) => mode !== 'multi' || x.media_type === 'movie' || x.media_type === 'tv').slice(0, 8);
+            targetBox.innerHTML = '';
+            if (!hits.length) { targetBox.innerHTML = `<div class="subtitle" style="padding:6px;">Nessun risultato su TMDB.</div>`; return; }
+            hits.forEach((r) => targetBox.appendChild(makeOnlineResultCard(r, mode === 'multi' ? null : mode, onDoneCloseModal)));
+          } else {
+            // Keyless Search: iTunes for Movies + TVmaze for TV Series!
+            const results = [];
+            if (mode === 'movie' || mode === 'multi') {
+              const mHits = await itunesSearchMoviesJsonp(query, 5);
+              mHits.forEach((m) => {
+                results.push({
+                  id: m.trackId,
+                  media_type: 'movie',
+                  title: m.trackName,
+                  release_date: (m.releaseDate || '').slice(0, 10),
+                  overview: m.longDescription || m.shortDescription || '',
+                  _customPoster: m.artworkUrl100 ? m.artworkUrl100.replace('100x100bb', '300x450bb') : '',
+                  _rt: m.trackTimeMillis ? Math.round(m.trackTimeMillis / 60000) : AVG_MOVIE_MIN,
+                  _genre: m.primaryGenreName || '',
+                  _fromItunes: true
+                });
+              });
+            }
+            if (mode === 'tv' || mode === 'multi') {
+              const r = await fetch(`https://api.tvmaze.com/search/shows?q=${encodeURIComponent(query)}`);
+              const arr = await r.json();
+              arr.slice(0, 5).forEach(({ show }) => {
+                results.push({
+                  id: show.id,
+                  media_type: 'tv',
+                  name: show.name,
+                  first_air_date: show.premiered || '',
+                  vote_average: show.rating?.average || 0,
+                  overview: (show.summary || '').replace(/<[^>]+>/g, ''),
+                  _customPoster: show.image?.medium || '',
+                  _rt: show.averageRuntime || AVG_EP_MIN,
+                  _genre: (show.genres || []).slice(0, 2).join(', '),
+                  _fromTvmaze: true
+                });
+              });
+            }
+            targetBox.innerHTML = '';
+            if (!results.length) { targetBox.innerHTML = `<div class="subtitle" style="padding:6px;">Nessun risultato trovato.</div>`; return; }
+            results.forEach((r) => targetBox.appendChild(makeOnlineResultCard(r, mode === 'multi' ? null : mode, onDoneCloseModal)));
+          }
+        } catch (err) {
+          targetBox.innerHTML = `<div class="subtitle" style="padding:6px;">Errore: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById('film-online-btn').addEventListener('click', () => {
+        performOnlineSearch(document.getElementById('film-search').value, 'movie', document.getElementById('film-online-box'));
+      });
+      document.getElementById('tv-online-btn').addEventListener('click', () => {
+        performOnlineSearch(document.getElementById('tv-search').value, 'tv', document.getElementById('tv-online-box'));
+      });
+
+      // Quick Add Modal (from Top '+' or First Screen CTA)
+      function openQuickAddModal() {
+        document.getElementById('qa-search-input').value = '';
+        document.getElementById('qa-results').style.display = 'none';
+        document.getElementById('qa-results').innerHTML = '';
+        document.getElementById('quick-add-modal').classList.add('open');
+      }
+
+      document.getElementById('top-add-btn').addEventListener('click', openQuickAddModal);
+      document.getElementById('home-add-cta').addEventListener('click', openQuickAddModal);
+
+      document.querySelectorAll('#qa-mode-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        const m = b.dataset.qamode;
+        document.querySelectorAll('#qa-mode-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        document.getElementById('qa-online-pane').style.display = m === 'online' ? 'flex' : 'none';
+        document.getElementById('manual-form').style.display = m === 'manual' ? 'flex' : 'none';
+      }));
+
+      document.getElementById('qa-search-btn').addEventListener('click', () => {
+        performOnlineSearch(
+          document.getElementById('qa-search-input').value,
+          'multi',
+          document.getElementById('qa-results'),
+          () => document.getElementById('quick-add-modal').classList.remove('open')
+        );
+      });
+      document.getElementById('qa-search-input').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('qa-search-btn').click();
+        }
+      });
+
+      document.querySelectorAll('#film-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        filmStateFilter = b.dataset.state; filmLimit = 40;
+        document.querySelectorAll('#film-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderFilmList();
+      }));
+      document.querySelectorAll('#film-sort-bar .chip').forEach((b) => b.addEventListener('click', () => {
+        filmSort = b.dataset.sort;
+        document.querySelectorAll('#film-sort-bar .chip').forEach((x) => x.classList.toggle('active', x === b));
+        renderFilmList();
+      }));
+      document.getElementById('film-search').addEventListener('input', (e) => {
+        filmQuery = e.target.value.trim().toLowerCase();
+        filmLimit = 40;
+        if (!filmQuery) document.getElementById('film-online-box').classList.remove('open');
+        renderFilmList();
+      });
+      document.getElementById('film-more-btn').addEventListener('click', () => { filmLimit += 40; renderFilmList(); });
+
+      document.querySelectorAll('#tv-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        tvStateFilter = b.dataset.state;
+        document.querySelectorAll('#tv-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        renderTvList();
+      }));
+      document.getElementById('tv-search').addEventListener('input', (e) => {
+        tvQuery = e.target.value.trim().toLowerCase();
+        if (!tvQuery) document.getElementById('tv-online-box').classList.remove('open');
+        renderTvList();
+      });
+
+      // ==========================================
+      // TAB 4: TOP 5 / 10 OF THE MONTH
+      // ==========================================
+      async function loadTopOfMonth() {
+        const box = document.getElementById('top-month-list');
+        if (tmdbKey.trim().length < 10) {
+          box.innerHTML = `<div class="empty-box">Inserisci la tua chiave gratuita <strong>TMDB</strong> in <strong>⚙️</strong> per vedere la classifica <strong>Top ${topCount} del Mese</strong> con recensioni della critica e date di uscita!</div>`;
+          return;
+        }
+        box.innerHTML = `<div class="empty-box">⏳ Carico i migliori film del mese...</div>`;
+
+        try {
+          const now = new Date();
+          const startMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1).toISOString().slice(0, 10);
+          const endNext = new Date(now.getFullYear(), now.getMonth() + 2, 0).toISOString().slice(0, 10);
+          const tIso = todayIso();
+
+          const endpoint = discoverMode === 'critics'
+            ? `/discover/movie?language=it-IT&region=IT&sort_by=vote_average.desc&vote_count.gte=40&primary_release_date.gte=${startMonth}&primary_release_date.lte=${endNext}`
+            : `/discover/movie?language=it-IT&region=IT&sort_by=popularity.desc&primary_release_date.gte=${tIso}&primary_release_date.lte=${endNext}`;
+
+          const data = await tmdbFetch(endpoint);
+          const list = (data.results || []).slice(0, topCount);
+          box.innerHTML = '';
+          if (!list.length) { box.innerHTML = `<div class="empty-box">Nessuna uscita trovata per questo mese.</div>`; return; }
+          list.forEach((m, i) => {
+            const card = makeOnlineResultCard(m, 'movie');
+            const titleEl = card.querySelector('.media-title');
+            titleEl.textContent = `#${i + 1} • ${titleEl.textContent}`;
+            box.appendChild(card);
+          });
+        } catch (err) {
+          box.innerHTML = `<div class="empty-box">Errore: ${esc(err.message)}</div>`;
+        }
+      }
+
+      document.getElementById('top-n-5').addEventListener('click', () => {
+        topCount = 5;
+        document.getElementById('top-n-5').classList.add('active');
+        document.getElementById('top-n-10').classList.remove('active');
+        loadTopOfMonth();
+      });
+      document.getElementById('top-n-10').addEventListener('click', () => {
+        topCount = 10;
+        document.getElementById('top-n-10').classList.add('active');
+        document.getElementById('top-n-5').classList.remove('active');
+        loadTopOfMonth();
+      });
+      document.querySelectorAll('#discover-mode-seg .seg-btn').forEach((b) => b.addEventListener('click', () => {
+        discoverMode = b.dataset.dmode;
+        document.querySelectorAll('#discover-mode-seg .seg-btn').forEach((x) => x.classList.toggle('active', x === b));
+        loadTopOfMonth();
+      }));
+      document.getElementById('load-top-btn').addEventListener('click', loadTopOfMonth);
+
+      // ==========================================
+      // DETAIL MODAL
+      // ==========================================
+      function openDetailModal(it) {
+        activeDetailId = it.id;
+        openSeasons = new Set([1]);
+        renderDetailModal();
+        document.getElementById('detail-modal').classList.add('open');
+        if (it.type === 'tv' && (!it.seasonsData || !it.seasonsData.length) && (it.tmdbId || it.tvmazeId || it.title)) {
+          fetchFullTvSeasons(it).then(() => { renderDetailModal(); renderAll(); }).catch(() => {});
+        }
+      }
+
+      function renderDetailModal() {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        document.getElementById('dm-title').textContent = it.title;
+        document.getElementById('dm-poster').innerHTML = it.poster
+          ? `<img src="${it.poster}" alt=""/>`
+          : `<span class="poster-fallback-title">${esc(it.title)}</span>`;
+        document.getElementById('dm-meta').textContent = `${it.type === 'tv' ? 'Serie TV' : 'Film'} • ${it.releaseDate || 'N/D'}${it.genre ? ' • ' + it.genre : ''}`;
+        document.getElementById('dm-stars').innerHTML = renderStars(it.rating);
+        document.getElementById('dm-overview').textContent = it.overview || 'Nessuna descrizione salvata.';
+
+        const wBtn = document.getElementById('dm-toggle-watched');
+        wBtn.textContent = it.watched ? '✓ Già Visto (sposta in Da vedere)' : '🔖 Da vedere (segna come Visto)';
+        wBtn.style.background = it.watched ? 'var(--ok)' : 'linear-gradient(135deg, var(--film), #BE123C)';
+
+        document.getElementById('dm-rw-val').textContent = `×${it.rewatches || 1}`;
+        const totMin = Math.round(getItemSeconds(it) / 60);
+        document.getElementById('dm-total-item-time').textContent = `${totMin} min totali nel grafico`;
+
+        const isTv = it.type === 'tv';
+        const tvWrap = document.getElementById('dm-tv-seasons-wrap');
+        tvWrap.style.display = isTv ? 'flex' : 'none';
+
+        if (isTv) {
+          const seasons = it.seasonsData || [];
+          const stats = getTvWatchedStats(it);
+          document.getElementById('dm-tv-seasons-summary').textContent =
+            seasons.length ? `📺 ${seasons.length} Stagioni • ${stats.eps} ep. visti` : `📺 Episodi visti: ${it.episodesWatched || 0}`;
+
+          const nextBanner = document.getElementById('dm-next-ep-banner');
+          const tIso = todayIso();
+          if (it.nextEpisode && it.nextEpisode.airDate && it.nextEpisode.airDate >= tIso) {
+            nextBanner.style.display = 'block';
+            nextBanner.innerHTML = `<div class="next-season-banner"><strong>🗓️ Prossimo episodio in arrivo:</strong><span style="font-size:0.8rem;">S${it.nextEpisode.season}E${it.nextEpisode.ep} "${esc(it.nextEpisode.name)}" — <strong>${formatCountdown(it.nextEpisode.airDate)}</strong></span></div>`;
+          } else {
+            nextBanner.style.display = 'none';
+          }
+
+          const sList = document.getElementById('dm-seasons-list');
+          sList.innerHTML = '';
+
+          if (!seasons.length) {
+            sList.innerHTML = `
+              <div class="counter-box">
+                <span style="font-size:0.82rem; font-weight:700;">Episodi visti (manuale)</span>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="man-ep-minus">−</button>
+                  <span style="font-family:var(--mono); font-weight:800;">${it.episodesWatched || 1}</span>
+                  <button type="button" class="step-btn" id="man-ep-plus">+</button>
+                </div>
+              </div>`;
+            sList.querySelector('#man-ep-minus').addEventListener('click', async () => {
+              it.episodesWatched = Math.max(0, (it.episodesWatched || 1) - 1);
+              await MediaDB.putOne(it); renderDetailModal(); renderAll();
+            });
+            sList.querySelector('#man-ep-plus').addEventListener('click', async () => {
+              it.episodesWatched = (it.episodesWatched || 0) + 1; it.watched = true;
+              await MediaDB.putOne(it); renderDetailModal(); renderAll();
+            });
+          } else {
+            seasons.forEach((s) => {
+              const airedEps = s.episodes.filter((e) => !e.airDate || e.airDate <= tIso);
+              const watchedInS = s.episodes.filter((e) => e.watched).length;
+              const isOpen = openSeasons.has(s.seasonNumber);
+
+              const sCard = document.createElement('div');
+              sCard.className = 'tv-season-card';
+              sCard.innerHTML = `
+                <div class="tv-season-head">
+                  <div>
+                    <div style="font-size:0.88rem; font-weight:800;">${esc(s.name)}</div>
+                    <div class="subtitle">${watchedInS} / ${s.episodes.length} episodi${airedEps.length < s.episodes.length ? ' (alcuni in uscita)' : ''}</div>
+                  </div>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    ${airedEps.length > 0 ? `<button type="button" class="btn-sec" data-all-s="1" style="padding:4px 8px; font-size:0.7rem;">${watchedInS === airedEps.length ? '✓ Completa' : 'Segna tutti'}</button>` : ''}
+                    <span style="font-size:0.8rem;">${isOpen ? '▲' : '▼'}</span>
+                  </div>
+                </div>
+                <div class="ep-list ${isOpen ? 'open' : ''}"></div>
+              `;
+
+              sCard.querySelector('.tv-season-head').addEventListener('click', (e) => {
+                if (e.target.closest('[data-all-s]')) return;
+                if (openSeasons.has(s.seasonNumber)) openSeasons.delete(s.seasonNumber);
+                else openSeasons.add(s.seasonNumber);
+                renderDetailModal();
+              });
+
+              const allSBtn = sCard.querySelector('[data-all-s]');
+              if (allSBtn) {
+                allSBtn.addEventListener('click', async () => {
+                  const markAll = watchedInS < airedEps.length;
+                  s.episodes.forEach((ep) => { if (!ep.airDate || ep.airDate <= tIso) ep.watched = markAll; });
+                  const st2 = getTvWatchedStats(it);
+                  it.episodesWatched = st2.eps;
+                  it.watched = st2.eps > 0;
+                  await MediaDB.putOne(it);
+                  renderDetailModal(); renderAll();
+                });
+              }
+
+              const epListEl = sCard.querySelector('.ep-list');
+              s.episodes.forEach((ep) => {
+                const isFutureEp = Boolean(ep.airDate && ep.airDate > tIso);
+                const row = document.createElement('div');
+                row.className = `ep-row ${ep.watched ? 'watched' : ''} ${isFutureEp ? 'locked' : ''}`;
+                row.innerHTML = `
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;">E${String(ep.epNum).padStart(2,'0')} • ${esc(ep.name)}</div>
+                    <div class="subtitle">${isFutureEp ? `🔒 ${formatCountdown(ep.airDate)}` : `${ep.airDate || 'Uscito'} • ${ep.runtime || it.runtime}m`}</div>
+                  </div>
+                  <span style="font-weight:800;">${isFutureEp ? '🔒' : (ep.watched ? '✓' : '○')}</span>
+                `;
+                if (!isFutureEp) {
+                  row.addEventListener('click', async () => {
+                    ep.watched = !ep.watched;
+                    const st2 = getTvWatchedStats(it);
+                    it.episodesWatched = st2.eps;
+                    it.watched = st2.eps > 0;
+                    await MediaDB.putOne(it);
+                    renderDetailModal(); renderAll();
+                  });
+                }
+                epListEl.appendChild(row);
+              });
+
+              sList.appendChild(sCard);
+            });
+          }
+
+          const nextSBox = document.getElementById('dm-next-season-box');
+          const lastSNum = seasons.length ? seasons[seasons.length - 1].seasonNumber : 0;
+          const isRenewed = /returning|production/i.test(it.tvStatus || '') || it.inProduction;
+          const hasFutureSeasonInList = seasons.some((s) => s.episodes.some((ep) => ep.airDate && ep.airDate > tIso));
+
+          if (isRenewed && !hasFutureSeasonInList) {
+            nextSBox.style.display = 'block';
+            nextSBox.innerHTML = `
+              <div class="next-season-banner">
+                <div style="font-size:0.86rem; font-weight:800;">✨ Stagione ${lastSNum + 1} Confermata!</div>
+                <div style="font-size:0.78rem; color:var(--text-sec);">Serie ufficialmente rinnovata. Appena saranno confermati episodi e date, appariranno qui bloccati con il conto alla rovescia.</div>
+              </div>
+            `;
+          } else {
+            nextSBox.style.display = 'none';
+          }
+        }
+
+        document.getElementById('dm-rt-label').textContent = isTv ? '⏱️ Durata media episodio (min)' : '⏱️ Durata film (min)';
+        document.getElementById('dm-rt-source').textContent = it.exactRuntime ? 'Durata esatta' : 'Stima modificabile';
+        document.getElementById('dm-runtime-input').value = it.runtime || (isTv ? AVG_EP_MIN : AVG_MOVIE_MIN);
+
+        if (!it.poster && !isTv) {
+          enrichMovieAndPatchDom(it).then((changed) => {
+            if (changed) {
+              MediaDB.putOne(it);
+              if (it.poster) document.getElementById('dm-poster').innerHTML = `<img src="${it.poster}" alt=""/>`;
+            }
+          });
+        }
+      }
+
+      document.getElementById('dm-refresh-tv-btn').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        const b = document.getElementById('dm-refresh-tv-btn');
+        b.textContent = '...';
+        await fetchFullTvSeasons(it).catch(() => {});
+        b.textContent = '↻ Aggiorna episodi';
+        renderDetailModal(); renderAll();
+      });
+
+      document.getElementById('dm-toggle-watched').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.watched = !it.watched;
+        await MediaDB.putOne(it);
+        renderDetailModal(); renderAll();
+      });
+
+      document.getElementById('dm-rw-plus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.rewatches = (it.rewatches || 1) + 1; it.watched = true;
+        await MediaDB.putOne(it);
+        renderDetailModal(); renderAll();
+      });
+
+      document.getElementById('dm-rw-minus').addEventListener('click', async () => {
+        const it = itemsById.get(activeDetailId);
+        if (!it) return;
+        it.rewatches = Math.max(1, (it.rewatches || 1) - 1);
+        await MediaDB.putOne(it);
+        renderDetailModal(); renderAll();
+      });
+
+      document.getElementById('dm-runtime-input').addEventListener('change', async (e) => {
+        const it = itemsById.get(activeDetailId);
+        const val = parseInt(e.target.value, 10);
+        if (!it || isNaN(val) || val < 1) return;
+        it.runtime = val; it.exactRuntime = true;
+        await MediaDB.putOne(it);
+        renderDetailModal(); renderAll();
+      });
+
+      document.getElementById('dm-delete-btn').addEventListener('click', async () => {
+        if (!activeDetailId || !confirm('Rimuovere questo titolo?')) return;
+        await MediaDB.deleteOne(activeDetailId);
+        items = items.filter((x) => x.id !== activeDetailId);
+        rebuildMap();
+        document.getElementById('detail-modal').classList.remove('open');
+        renderAll();
+      });
+
+      // Manual Form Submit inside Quick Add Modal
+      document.getElementById('mf-type').addEventListener('change', (e) => {
+        const isTv = e.target.value === 'tv';
+        document.getElementById('mf-ep-wrap').style.display = isTv ? 'block' : 'none';
+        document.getElementById('mf-runtime').value = isTv ? AVG_EP_MIN : AVG_MOVIE_MIN;
+      });
+      document.getElementById('manual-form').a
